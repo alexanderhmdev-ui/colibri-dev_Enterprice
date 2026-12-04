@@ -1,6 +1,7 @@
 const DEFAULT_PASSWORD = 'COLIBRI2026';
 const DEFAULT_LOGO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff"/><path d="M18 33c8-13 19-16 31-11-8 2-13 7-16 15-5 1-10-1-15-4Z" fill="#3FA622"/><path d="M33 36c-8-7-11-14-8-22 8 5 12 12 12 20Z" fill="#0B224B"/><path d="M47 23l13-8-10 13Z" fill="#F59E0B"/><circle cx="39" cy="27" r="2" fill="#fff"/><path d="M25 36c-3 8-1 13 5 17-9 0-15-4-18-11Z" fill="#84cc16"/></svg>');
 const KEYS = { certs:'colibri_certs', password:'colibri_admin_password', scriptUrl:'colibri_script_url', companyName:'colibri_company_name', companyLogo:'colibri_company_logo' };
+const SCREEN_IDS = { inicio:'inicio', empresa:'empresa', clases:'clases', certificados:'certificados', admin:'admin-screen' };
 
 let certificates = loadCerts();
 let isAdmin = false;
@@ -8,6 +9,35 @@ let adminPassword = '';
 let workbook = null;
 let pendingImports = [];
 let gradeSelections = {};
+
+function navigateTo(screen, options={}) {
+  if(!Object.prototype.hasOwnProperty.call(SCREEN_IDS,screen)) screen='inicio';
+  if(screen==='admin'&&!isAdmin) { openModal('login-modal'); return false; }
+  const destination=document.getElementById(SCREEN_IDS[screen]);
+  if(!destination) return false;
+  document.querySelectorAll('.app-screen').forEach(view=>view.classList.add('hidden'));
+  destination.classList.remove('hidden');
+  destination.classList.remove('motion-safe:animate-cinematic-enter');
+  void destination.offsetWidth;
+  destination.classList.add('motion-safe:animate-cinematic-enter');
+  document.querySelectorAll('[data-screen-nav]').forEach(link=>{
+    const active=link.dataset.screenNav===screen;
+    link.classList.toggle('is-active',active);
+    if(active) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
+  });
+  const mobileMenu=document.getElementById('mobile-navigation');
+  if(mobileMenu) mobileMenu.classList.add('hidden');
+  const menuButton=document.getElementById('mobile-menu-button');
+  if(menuButton) menuButton.setAttribute('aria-expanded','false');
+  if(options.history!==false) window.history.pushState({screen},'',`#${screen}`);
+  window.scrollTo({top:0,behavior:'smooth'});
+  return true;
+}
+function screenFromLocation() {
+  if(new URLSearchParams(window.location.search).get('cert')) return 'certificados';
+  const route=window.location.hash.slice(1);
+  return Object.prototype.hasOwnProperty.call(SCREEN_IDS,route)?route:'inicio';
+}
 
 function loadCerts() {
   try {
@@ -124,7 +154,7 @@ function renderCertificate(cert) {
   else { driveLink.removeAttribute('href'); driveLink.classList.add('hidden'); }
   const qr=document.getElementById('certificate-qr'); qr.innerHTML='';
   if(window.QRCode) {
-    const url=new URL(window.location.href); url.search=''; url.searchParams.set('cert',cert.codigo);
+    const url=new URL(window.location.href); url.search=''; url.searchParams.set('cert',cert.codigo); url.hash='#certificados';
     new QRCode(qr,{text:url.toString(),width:92,height:92,colorDark:'#0B224B',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
   }
   document.getElementById('certificate-result').scrollIntoView({behavior:'smooth',block:'center'});
@@ -404,10 +434,21 @@ async function loadWorkbook(file) {
 
 window.addEventListener('DOMContentLoaded',()=>{
   applyBrand();
+  navigateTo(screenFromLocation(),{history:false});
+  window.addEventListener('popstate',()=>navigateTo(screenFromLocation(),{history:false}));
+  document.querySelectorAll('[data-screen-nav]').forEach(link=>link.addEventListener('click',e=>{
+    e.preventDefault(); navigateTo(link.dataset.screenNav);
+  }));
+  document.getElementById('mobile-menu-button').addEventListener('click',()=>{
+    const menu=document.getElementById('mobile-navigation');
+    const opening=menu.classList.contains('hidden');
+    menu.classList.toggle('hidden',!opening);
+    document.getElementById('mobile-menu-button').setAttribute('aria-expanded',String(opening));
+  });
   document.getElementById('cert-date').value=localDate();
   document.getElementById('script-url').value=getScriptUrl();
   document.getElementById('verify-form').addEventListener('submit',e=>{e.preventDefault();handleVerify(document.getElementById('verify-input').value);});
-  document.getElementById('admin-access').addEventListener('click',()=>openModal('login-modal'));
+  document.getElementById('admin-access').addEventListener('click',()=>isAdmin?navigateTo('admin'):openModal('login-modal'));
   document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>closeModal(btn.dataset.close)));
   document.querySelectorAll('.modal').forEach(modal=>modal.addEventListener('click',e=>{if(e.target===modal) closeModal(modal.id);}));
   document.getElementById('login-form').addEventListener('submit',async e=>{
@@ -422,10 +463,13 @@ window.addEventListener('DOMContentLoaded',()=>{
     }
     if(authenticated) {
       adminPassword=pass;
-      isAdmin=true; closeModal('login-modal'); openModal('admin-modal');
+      isAdmin=true; closeModal('login-modal'); navigateTo('admin');
       if(getScriptUrl()) { const result=await refreshCertificates(); if(!result.ok) showSyncFeedback('No se pudo cargar Google Sheets. Revise la conexión.',false); }
       renderTable();
     } else { const fb=document.getElementById('login-feedback'); fb.textContent=authError==='ADMIN_NOT_INITIALIZED'?'Inicialice la clave desde el editor de Apps Script.':'Contraseña incorrecta o sin conexión con Apps Script.'; fb.classList.remove('hidden'); }
+  });
+  document.getElementById('admin-exit').addEventListener('click',()=>{
+    isAdmin=false; adminPassword=''; navigateTo('inicio');
   });
   document.querySelectorAll('.admin-tab').forEach(tab=>tab.addEventListener('click',()=>switchTab(tab.dataset.tab)));
   document.getElementById('certificate-form').addEventListener('submit',saveCertificate);
@@ -433,7 +477,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('certificate-search').addEventListener('input',e=>renderTable(e.target.value));
   document.getElementById('certificate-table-body').addEventListener('click',e=>{
     const btn=e.target.closest('button'); if(!btn) return;
-    if(btn.dataset.view) handleVerify(btn.dataset.view);
+    if(btn.dataset.view) { navigateTo('certificados'); handleVerify(btn.dataset.view); }
     if(btn.dataset.edit) editCertificate(btn.dataset.edit);
     if(btn.dataset.delete) deleteCertificate(btn.dataset.delete);
   });
