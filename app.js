@@ -87,7 +87,7 @@ async function api(action,payload={}) {
     const res=await fetch(url+'?'+params.toString());
     if(res.ok) { const data=await res.json(); if(data&&(data.ok||data.error)) return data; }
   } catch (_) {}
-  try { return await jsonp(url,action,payload); }
+  try { return await jsonp(url,action,requestPayload); }
   catch(error) { return {ok:false,error:error.message||'CONNECTION_ERROR'}; }
 }
 
@@ -487,5 +487,4 @@ window.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('print-certificate').addEventListener('click',()=>window.print());
   const cert=new URLSearchParams(window.location.search).get('cert');
   if(cert) { document.getElementById('verify-input').value=cert; handleVerify(cert); }
-  else if(getScriptUrl()) refreshCertificates();
 });
