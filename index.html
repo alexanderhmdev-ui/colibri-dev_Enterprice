@@ -8,6 +8,7 @@
   <script src="tailwind.config.js"></script>
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body class="bg-cloud text-slate-800">
   <header class="sticky top-0 z-40 border-b border-white/10 bg-navy text-white">
@@ -86,6 +87,7 @@
           <input id="verify-input" class="form-control flex-1" placeholder="Ej. COL-2026-0012 o 12345678">
           <button class="rounded-lg bg-navy px-6 py-3 font-bold text-white transition hover:bg-slate-800" type="submit">Verificar</button>
         </form>
+        <p class="mx-auto mt-3 max-w-2xl text-center text-xs text-slate-500">Al validar un registro por primera vez, se genera y archiva una copia PDF en Drive.</p>
         <div id="verify-feedback" class="mx-auto mt-5 hidden max-w-2xl rounded-lg border px-4 py-3 text-sm font-semibold" role="status"></div>
 
         <article id="certificate-result" class="certificate-diploma mx-auto mt-8 hidden">
@@ -100,11 +102,14 @@
               <h3 id="dip-estudiante">ESTUDIANTE</h3>
               <p>por haber completado satisfactoriamente el programa</p>
               <h4 id="dip-programa">Programa de formación</h4>
-              <div class="diploma-meta"><span id="dip-tipo">Tipo</span><span id="dip-horas">Horas</span><span id="dip-fecha">Fecha</span></div>
+              <div class="diploma-meta"><span id="dip-tipo">Tipo</span><span id="dip-horas">Horas</span><span id="dip-promedio" class="hidden"></span><span id="dip-fecha">Fecha</span></div>
             </div>
             <div class="diploma-footer"><div><strong>Código</strong><span id="dip-codigo">COL-000</span></div><div id="certificate-qr" class="qr-box"></div></div>
           </div>
-          <button id="print-certificate" class="mt-4 rounded-lg border border-navy px-5 py-2.5 font-bold text-navy hover:bg-navy hover:text-white">Imprimir diploma</button>
+          <div class="mt-4 flex flex-wrap justify-center gap-3">
+            <button id="print-certificate" class="rounded-lg border border-navy px-5 py-2.5 font-bold text-navy hover:bg-navy hover:text-white">Imprimir diploma</button>
+            <a id="open-drive-certificate" class="hidden rounded-lg bg-leaf px-5 py-2.5 font-bold text-white hover:bg-green-700" target="_blank" rel="noopener">Abrir PDF guardado en Drive</a>
+          </div>
         </article>
       </div>
     </section>
@@ -119,7 +124,7 @@
   <div id="admin-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card admin-card">
       <div class="admin-head"><div><p id="admin-company-name" class="text-xs font-bold uppercase text-green-300">Colibrí Dev.</p><h2 class="text-xl font-black">Panel administrador</h2></div><button class="modal-close text-white" data-close="admin-modal" aria-label="Cerrar">×</button></div>
-      <div class="admin-tabs"><button class="admin-tab active" data-tab="emitir">Emitir certificado</button><button class="admin-tab" data-tab="tabla">Certificados</button><button class="admin-tab" data-tab="config">Configuración</button></div>
+      <div class="admin-tabs"><button class="admin-tab active" data-tab="emitir">Emitir certificado</button><button class="admin-tab" data-tab="importar">Importar Excel</button><button class="admin-tab" data-tab="tabla">Certificados</button><button class="admin-tab" data-tab="config">Configuración</button></div>
       <div class="admin-body">
         <section id="tab-emitir" class="admin-tab-panel">
           <form id="certificate-form" class="grid gap-4 md:grid-cols-2">
@@ -130,17 +135,41 @@
             <div class="md:col-span-2"><label>Programa *</label><input id="cert-program" class="form-control" required placeholder="Nombre del programa"></div>
             <div><label>Tipo</label><select id="cert-type" class="form-control"><option>Empresarial</option><option>Institucional</option><option>Personal</option></select></div>
             <div><label>Horas</label><input id="cert-hours" class="form-control" placeholder="120 horas académicas"></div>
+            <div><label>Promedio</label><input id="cert-average" class="form-control" inputmode="decimal" placeholder="Se calcula al importar notas"></div>
             <div class="md:col-span-2"><label>Fecha</label><input id="cert-date" type="date" class="form-control"></div>
             <div class="md:col-span-2 flex gap-3"><button class="rounded-lg bg-leaf px-5 py-3 font-bold text-white" type="submit" id="save-certificate">Guardar certificado</button><button id="reset-certificate-form" class="rounded-lg border border-slate-300 px-5 py-3 font-bold text-slate-700" type="button">Limpiar</button></div>
           </form>
         </section>
+        <section id="tab-importar" class="admin-tab-panel hidden">
+          <div class="import-panel">
+            <div class="import-intro">
+              <span class="eyebrow">Carga de estudiantes</span>
+              <h3>Importar calificaciones desde Excel</h3>
+              <p>El sistema conserva las columnas originales, calcula el promedio simple si no existe uno en el archivo y genera un código para cada estudiante. La nota mínima para aprobar y emitir el certificado es 10,5.</p>
+            </div>
+            <label for="excel-file" class="upload-dropzone">
+              <span class="upload-mark" aria-hidden="true">↑</span>
+              <strong>Seleccionar archivo Excel</strong>
+              <span>Formatos .xlsx, .xls y .csv</span>
+            </label>
+            <input id="excel-file" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="sr-only">
+            <div id="excel-workbook-controls" class="hidden import-controls">
+              <div><label for="excel-sheet-select">Pestaña del archivo</label><select id="excel-sheet-select" class="form-control"></select></div>
+              <div id="excel-import-summary" class="import-summary" role="status"></div>
+              <div id="excel-grade-picker" class="grade-picker hidden"><strong>Columnas que se promedian</strong><p>Revise las notas detectadas. Si las notas tienen otros nombres, selecciónelas aquí.</p><div id="excel-grade-options" class="grade-options"></div></div>
+              <div class="overflow-x-auto"><table class="w-full min-w-[560px] text-left text-xs"><thead id="excel-preview-head"></thead><tbody id="excel-preview-body"></tbody></table></div>
+              <div id="excel-import-feedback" class="hidden rounded-lg border px-4 py-3 text-sm" role="status"></div>
+              <button id="import-excel-button" type="button" class="rounded-lg bg-leaf px-5 py-3 font-bold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50" disabled>Importar registros a Google Sheets</button>
+            </div>
+          </div>
+        </section>
         <section id="tab-tabla" class="admin-tab-panel hidden">
           <input id="certificate-search" class="form-control mb-4" placeholder="Buscar por código, DNI, estudiante o programa">
-          <div class="overflow-x-auto"><table class="w-full min-w-[720px] text-left text-sm"><thead><tr><th>Código</th><th>Estudiante</th><th>Programa</th><th>Tipo</th><th>Acciones</th></tr></thead><tbody id="certificate-table-body"></tbody></table></div>
+          <div class="overflow-x-auto"><table class="w-full min-w-[880px] text-left text-sm"><thead><tr><th>Código</th><th>Estudiante</th><th>DNI</th><th>Programa</th><th>Promedio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="certificate-table-body"></tbody></table></div>
         </section>
         <section id="tab-config" class="admin-tab-panel hidden">
           <div class="grid gap-5 lg:grid-cols-2">
-            <div class="config-box"><h3>Google Apps Script</h3><label>URL de implementación (.../exec)</label><input id="script-url" type="url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec"><button id="save-script-url" class="mt-3 rounded-lg bg-navy px-4 py-2.5 font-bold text-white" type="button">Guardar y sincronizar</button><p id="sync-feedback" class="mt-3 hidden text-sm"></p></div>
+            <div class="config-box"><h3>Conexión Google</h3><p class="mb-4 text-sm text-slate-600">La hoja y carpeta de Colibrí Dev. ya están definidas en el Apps Script. Para activarla:</p><ol class="mb-4 list-inside list-decimal space-y-1 text-sm text-slate-600"><li>Abra el Sheet y vaya a <strong>Extensiones → Apps Script</strong>.</li><li>Reemplace el contenido por el archivo <code>Codigo.gs</code> de esta aplicación.</li><li>Publique como aplicación web con acceso para estudiantes, ejecútela como su cuenta y autorice Sheets, Drive y Docs.</li><li>Pegue aquí la URL terminada en <code>/exec</code>.</li></ol><p class="mb-4 text-xs leading-relaxed text-slate-500">Los PDF heredan los permisos de la carpeta de Drive. Compruebe que los estudiantes puedan abrirla según la política de su institución.</p><label for="script-url">URL de Google Apps Script (.../exec)</label><input id="script-url" type="url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec"><button id="save-script-url" class="mt-3 rounded-lg bg-navy px-4 py-2.5 font-bold text-white" type="button">Guardar y sincronizar</button><p id="sync-feedback" class="mt-3 hidden text-sm"></p><div class="mt-4 flex flex-wrap gap-3 text-sm"><a class="font-bold text-navy underline" href="https://docs.google.com/spreadsheets/d/1zClwrOQXAckQtS2ADF8Gko5w3gJUQfawENbc5vHLgK4/edit" target="_blank" rel="noopener">Abrir Google Sheets</a><a class="font-bold text-navy underline" href="https://drive.google.com/drive/folders/1Q-xdAVxOdpwdDbPfMKKz0cLsO9u3Rqxj" target="_blank" rel="noopener">Abrir carpeta de certificados</a></div></div>
             <div class="config-box"><h3>Seguridad</h3><p>Clave actual: <code>COLIBRI2026</code></p><form id="password-form" class="mt-3 space-y-3"><input id="new-password" type="password" class="form-control w-full" placeholder="Nueva contraseña" minlength="4" required><input id="confirm-password" type="password" class="form-control w-full" placeholder="Confirmar contraseña" minlength="4" required><button class="rounded-lg bg-leaf px-4 py-2.5 font-bold text-white" type="submit">Actualizar clave</button></form><p id="password-feedback" class="mt-3 hidden text-sm"></p></div>
             <div class="config-box lg:col-span-2"><h3>Identidad de la empresa</h3><div class="grid gap-4 md:grid-cols-2"><div><label for="company-name-input">Nombre de la empresa</label><input id="company-name-input" class="form-control" maxlength="80" placeholder="Nombre de la empresa"><p class="mt-2 text-xs text-slate-500">Se actualizará en el encabezado, diploma y pie de página.</p></div><div><label for="company-logo-input">Logo de la empresa</label><input id="company-logo-input" type="file" accept="image/*" class="form-control"><img id="brand-preview" class="brand-preview" alt="Vista previa del logo"><p class="mt-2 text-xs text-slate-500">Imagen PNG, JPG, WEBP o similar; máximo 512 KB.</p></div></div><div class="mt-4 flex flex-wrap items-center gap-3"><button id="save-brand" class="rounded-lg bg-leaf px-4 py-2.5 font-bold text-white" type="button">Guardar identidad</button><button id="reset-brand" class="rounded-lg border border-slate-300 px-4 py-2.5 font-bold text-slate-700" type="button">Restaurar valores iniciales</button></div><p id="brand-feedback" class="mt-3 hidden text-sm" role="status"></p></div>
           </div>
