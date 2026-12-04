@@ -1,9 +1,10 @@
 const DEFAULT_PASSWORD = 'COLIBRI2026';
-const KEYS = { certs:'colibri_certs', password:'colibri_admin_password', scriptUrl:'colibri_script_url' };
+const DEFAULT_LOGO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff"/><path d="M18 33c8-13 19-16 31-11-8 2-13 7-16 15-5 1-10-1-15-4Z" fill="#3FA622"/><path d="M33 36c-8-7-11-14-8-22 8 5 12 12 12 20Z" fill="#0B224B"/><path d="M47 23l13-8-10 13Z" fill="#F59E0B"/><circle cx="39" cy="27" r="2" fill="#fff"/><path d="M25 36c-3 8-1 13 5 17-9 0-15-4-18-11Z" fill="#84cc16"/></svg>');
+const KEYS = { certs:'colibri_certs', password:'colibri_admin_password', scriptUrl:'colibri_script_url', companyName:'colibri_company_name', companyLogo:'colibri_company_logo' };
 
 const demoCert = {
   codigo:'COL-2026-001', dni:'12345678', estudiante:'MARIA GOMEZ',
-  programa:'Gestión Práctica de Inteligencia Artificial', tipo:'Institucional',
+  programa:'Programación de Aplicaciones Android con Android Studio', tipo:'Institucional',
   horas:'120 horas académicas', fecha:'2026-12-04'
 };
 
@@ -21,6 +22,28 @@ function escapeHtml(value) { const div=document.createElement('div'); div.textCo
 function normalizeCert(cert) { return { codigo:String(cert.codigo||'').trim().toUpperCase(), dni:String(cert.dni||'').trim().toUpperCase(), estudiante:String(cert.estudiante||'').trim().toUpperCase(), programa:String(cert.programa||'').trim(), tipo:String(cert.tipo||'Institucional').trim(), horas:String(cert.horas||'').trim(), fecha:String(cert.fecha||'').trim() }; }
 
 function getScriptUrl() { return localStorage.getItem(KEYS.scriptUrl) || ''; }
+function applyBrand() {
+  const name=localStorage.getItem(KEYS.companyName)||'Colibrí Dev.';
+  const logo=localStorage.getItem(KEYS.companyLogo)||DEFAULT_LOGO;
+  document.title=name+' | Tecnología y formación';
+  ['company-name','footer-company-name','admin-company-name'].forEach(id=>document.getElementById(id).textContent=name);
+  document.getElementById('diploma-company-name').textContent=name.toUpperCase();
+  ['brand-logo','diploma-logo','brand-preview'].forEach(id=>document.getElementById(id).src=logo);
+  document.getElementById('company-name-input').value=name;
+}
+function setBrandFeedback(message,success) {
+  const el=document.getElementById('brand-feedback');
+  el.textContent=message;
+  el.className='mt-3 block text-sm '+(success?'text-green-700':'text-red-700');
+}
+function readLogoFile(file) {
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error('No se pudo leer el archivo seleccionado.'));
+    reader.readAsDataURL(file);
+  });
+}
 
 function jsonp(url, action, payload={}) {
   return new Promise((resolve,reject) => {
@@ -60,7 +83,7 @@ async function verify(query) {
 function showVerifyFeedback(type,message) {
   const box=document.getElementById('verify-feedback');
   box.className='mx-auto mt-5 max-w-2xl rounded-lg border px-4 py-3 text-sm font-semibold '+(type==='success'?'border-green-300 bg-green-50 text-green-800':'border-red-200 bg-red-50 text-red-700');
-  box.innerHTML=message;
+  box.textContent=message;
   box.classList.remove('hidden');
 }
 
@@ -147,6 +170,7 @@ async function syncFromSheet() {
 }
 
 window.addEventListener('DOMContentLoaded',()=>{
+  applyBrand();
   document.getElementById('cert-date').value=new Date().toISOString().slice(0,10);
   document.getElementById('script-url').value=getScriptUrl();
   document.getElementById('verify-form').addEventListener('submit',e=>{e.preventDefault();handleVerify(document.getElementById('verify-input').value);});
@@ -161,6 +185,32 @@ window.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('certificate-table-body').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;if(btn.dataset.view)handleVerify(btn.dataset.view);if(btn.dataset.edit)editCertificate(btn.dataset.edit);if(btn.dataset.delete)deleteCertificate(btn.dataset.delete);});
   document.getElementById('save-script-url').addEventListener('click',syncFromSheet);
   document.getElementById('password-form').addEventListener('submit',e=>{e.preventDefault();const one=document.getElementById('new-password').value,two=document.getElementById('confirm-password').value,fb=document.getElementById('password-feedback');if(one!==two){fb.textContent='Las contraseñas no coinciden.';fb.className='mt-3 block text-sm text-red-700';return;}localStorage.setItem(KEYS.password,one);e.target.reset();fb.textContent='Contraseña actualizada.';fb.className='mt-3 block text-sm text-green-700';});
+  document.getElementById('company-logo-input').addEventListener('change',async e=>{
+    const file=e.target.files[0]; if(!file)return;
+    if(!file.type.startsWith('image/')){setBrandFeedback('Seleccione un archivo de imagen válido.',false);e.target.value='';return;}
+    if(file.size>512*1024){setBrandFeedback('El logo supera el límite de 512 KB.',false);e.target.value='';return;}
+    try { document.getElementById('brand-preview').src=await readLogoFile(file); setBrandFeedback('Vista previa lista. Pulse Guardar identidad para aplicar el logo.',true); }
+    catch(error) { setBrandFeedback(error.message,false); }
+  });
+  document.getElementById('save-brand').addEventListener('click',async()=>{
+    const name=document.getElementById('company-name-input').value.trim();
+    const file=document.getElementById('company-logo-input').files[0];
+    if(!name){setBrandFeedback('Ingrese el nombre de la empresa.',false);return;}
+    if(file&&file.size>512*1024){setBrandFeedback('El logo supera el límite de 512 KB.',false);return;}
+    try {
+      const logo=file?await readLogoFile(file):null;
+      localStorage.setItem(KEYS.companyName,name);
+      if(logo)localStorage.setItem(KEYS.companyLogo,logo);
+      applyBrand();
+      document.getElementById('company-logo-input').value='';
+      setBrandFeedback(logo?'Nombre y logo guardados en este navegador.':'Nombre de la empresa guardado en este navegador.',true);
+    } catch (_) { setBrandFeedback('No se pudo guardar la identidad. Pruebe con una imagen más pequeña o libere espacio del navegador.',false); }
+  });
+  document.getElementById('reset-brand').addEventListener('click',()=>{
+    localStorage.removeItem(KEYS.companyName);localStorage.removeItem(KEYS.companyLogo);
+    document.getElementById('company-logo-input').value='';applyBrand();
+    setBrandFeedback('Se restauraron el nombre y el logo iniciales.',true);
+  });
   document.getElementById('print-certificate').addEventListener('click',()=>window.print());
   const cert=new URLSearchParams(window.location.search).get('cert'); if(cert){document.getElementById('verify-input').value=cert;handleVerify(cert);} else if(getScriptUrl()) api('getAll').then(r=>{if(r.ok&&Array.isArray(r.certificados)&&r.certificados.length){certificates=r.certificados.map(normalizeCert);saveCerts();}});
 });

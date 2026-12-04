@@ -3,54 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Colibrí Dev. | Gestión e implementación de IA</title>
+  <title>Colibrí Dev. | Tecnología y formación</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = { theme: { extend: { colors: { navy: '#0B224B', leaf: '#3FA622', cloud: '#F8FAFC' } } } };
-  </script>
-  <style>
-    :root { --navy:#0B224B; --leaf:#3FA622; --cloud:#F8FAFC; }
-    * { box-sizing:border-box; }
-    html { scroll-behavior:smooth; }
-    body { margin:0; font-family:"Segoe UI",Tahoma,sans-serif; }
-    .text-leaf-light { color:#86efac; }
-    .hero { background-image:radial-gradient(circle at 85% 20%,rgba(63,166,34,.16),transparent 23%),linear-gradient(135deg,#0B224B 0%,#102e63 100%); }
-    .service-card { min-height:230px; border:1px solid #e2e8f0; border-radius:8px; background:#fff; padding:28px; box-shadow:0 10px 30px rgba(11,34,75,.06); transition:.2s ease; }
-    .service-card:hover { transform:translateY(-4px); border-color:#3FA622; }
-    .service-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:#edf7e9; color:#3FA622; font-weight:900; }
-    .service-card h3 { margin:20px 0 8px; color:var(--navy); font-size:1.25rem; font-weight:900; }
-    .service-card p { color:#64748b; line-height:1.7; }
-    .form-control { width:100%; border:1px solid #cbd5e1; border-radius:8px; background:#fff; padding:.75rem .9rem; outline:none; }
-    .form-control:focus { border-color:#3FA622; box-shadow:0 0 0 3px rgba(63,166,34,.12); }
-    label { display:block; margin-bottom:.35rem; color:#334155; font-size:.78rem; font-weight:800; }
-    .modal { position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:16px; background:rgba(2,6,23,.72); }
-    .modal.hidden { display:none; }
-    .modal-card { position:relative; width:100%; max-height:calc(100vh - 32px); overflow:auto; border-radius:8px; background:#fff; padding:24px; box-shadow:0 24px 70px rgba(0,0,0,.28); }
-    .modal-close { position:absolute; right:14px; top:10px; border:0; background:transparent; color:#64748b; font-size:30px; line-height:1; cursor:pointer; }
-    .admin-card { max-width:980px; padding:0; }
-    .admin-head { display:flex; align-items:center; justify-content:space-between; position:relative; padding:20px 24px; background:var(--navy); color:#fff; }
-    .admin-tabs { display:flex; gap:4px; overflow-x:auto; border-bottom:1px solid #e2e8f0; padding:8px 16px; }
-    .admin-tab { flex:none; border:0; border-radius:6px; background:transparent; padding:9px 12px; color:#475569; font-size:.85rem; font-weight:800; cursor:pointer; }
-    .admin-tab.active { background:#edf7e9; color:#237516; }
-    .admin-body { padding:24px; }
-    .config-box { border:1px solid #e2e8f0; border-radius:8px; padding:20px; }
-    .config-box h3 { margin:0 0 14px; color:var(--navy); font-weight:900; }
-    table th { border-bottom:1px solid #cbd5e1; padding:.75rem; color:#334155; }
-    table td { border-bottom:1px solid #e2e8f0; padding:.75rem; }
-    .table-action { margin-right:5px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; padding:5px 8px; color:var(--navy); font-size:.75rem; font-weight:800; cursor:pointer; }
-    .table-action.danger { color:#b91c1c; }
-    .certificate-diploma { max-width:860px; text-align:center; }
-    .diploma-frame { position:relative; min-height:530px; border:12px solid var(--navy); background:#fff; padding:38px 50px; box-shadow:0 12px 35px rgba(11,34,75,.12); }
-    .diploma-frame::after { content:""; position:absolute; inset:8px; border:2px solid #3FA622; pointer-events:none; }
-    .diploma-brand { display:flex; align-items:center; justify-content:center; gap:10px; position:relative; z-index:1; }
-    .diploma-brand img { width:52px; height:52px; object-fit:contain; }.diploma-brand span { text-align:left; color:var(--navy); }.diploma-brand strong,.diploma-brand small { display:block; }.diploma-brand small { font-size:.65rem; }
-    .diploma-content { position:relative; z-index:1; margin:40px auto 20px; }.diploma-kicker { color:#3FA622!important; font-size:.9rem!important; font-weight:900; letter-spacing:.14em; }.diploma-content p { color:#64748b; }.diploma-content h3 { margin:12px 0; color:var(--navy); font-family:Georgia,serif; font-size:2.4rem; }.diploma-content h4 { margin:12px 0; color:#1e293b; font-size:1.35rem; }
-    .diploma-meta { display:flex; justify-content:center; gap:24px; margin-top:24px; color:#475569; font-size:.82rem; }.diploma-footer { display:flex; align-items:end; justify-content:space-between; position:absolute; right:50px; bottom:34px; left:50px; z-index:2; text-align:left; }.diploma-footer strong,.diploma-footer span { display:block; }.diploma-footer strong { color:var(--navy); font-size:.72rem; text-transform:uppercase; }.diploma-footer span { margin-top:4px; font-family:monospace; }.qr-box { width:92px; height:92px; }.qr-box img,.qr-box canvas { width:92px!important; height:92px!important; }
-    .brand-logo { width:44px; height:44px; flex:none; border-radius:50%; object-fit:contain; background:#fff; }
-    .brand-preview { display:block; width:72px; height:72px; margin-top:12px; border:1px solid #e2e8f0; border-radius:8px; object-fit:contain; background:#fff; }
-    @media (max-width:640px) { .diploma-frame { min-height:500px; padding:28px 18px; }.diploma-brand small { display:none; }.diploma-content { margin-top:32px; }.diploma-content h3 { font-size:1.65rem; }.diploma-meta { flex-direction:column; gap:5px; }.diploma-footer { right:24px; bottom:24px; left:24px; }.admin-body { padding:16px; }.modal-card { padding:18px; }.admin-card { padding:0; } }
-    @media print { body * { visibility:hidden!important; } #certificate-result,#certificate-result * { visibility:visible!important; } #certificate-result { position:absolute; left:0; top:0; display:block!important; width:100%; margin:0; } #print-certificate { display:none!important; }.diploma-frame { box-shadow:none; } }
-  </style>
+  <script src="tailwind.config.js"></script>
+  <link rel="stylesheet" href="styles.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body class="bg-cloud text-slate-800">
@@ -60,10 +16,15 @@
         <img id="brand-logo" class="brand-logo" alt="Logo de la empresa">
         <div>
           <strong id="company-name" class="block text-lg leading-none">Colibrí Dev.</strong>
-          <small class="text-xs text-slate-300">Inteligencia aplicada</small>
+          <small class="text-xs text-slate-300">Tecnología y formación</small>
         </div>
       </a>
-      <button id="admin-access" class="rounded-lg border border-white/30 px-4 py-2 text-sm font-bold transition hover:border-leaf hover:bg-leaf">Acceso Admin</button>
+      <nav class="flex items-center gap-3 sm:gap-5" aria-label="Navegación principal">
+        <a class="hidden text-sm font-semibold text-slate-200 transition hover:text-white sm:inline" href="#empresa">La empresa</a>
+        <a class="hidden text-sm font-semibold text-slate-200 transition hover:text-white sm:inline" href="#clases">Clases</a>
+        <a class="hidden text-sm font-semibold text-slate-200 transition hover:text-white sm:inline" href="#certificados">Certificados</a>
+        <button id="admin-access" class="rounded-lg border border-white/30 px-3 py-2 text-sm font-bold transition hover:border-leaf hover:bg-leaf sm:px-4">Acceso Admin</button>
+      </nav>
     </div>
   </header>
 
@@ -71,10 +32,13 @@
     <section id="inicio" class="hero relative overflow-hidden bg-navy text-white">
       <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 md:min-h-[520px] lg:grid-cols-[1.15fr_.85fr]">
         <div>
-          <span class="inline-block rounded-full border border-leaf/50 bg-leaf/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-green-300">IA estratégica y práctica</span>
-          <h1 class="mt-5 max-w-3xl text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">Transformamos su organización con inteligencia artificial</h1>
-          <p class="mt-5 max-w-2xl text-lg text-slate-300">Diseñamos, implementamos y gestionamos soluciones de IA para empresas, instituciones y personas.</p>
-          <a href="#certificados" class="mt-7 inline-flex rounded-lg bg-leaf px-5 py-3 font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-green-600">Verificar certificado</a>
+          <span class="inline-block rounded-full border border-leaf/50 bg-leaf/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-green-300">Tecnología práctica para todos</span>
+          <h1 class="mt-5 max-w-3xl text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">Aprende a crear aplicaciones Android</h1>
+          <p class="mt-5 max-w-2xl text-lg text-slate-300">Clases prácticas de programación móvil con Android Studio, desde las bases hasta tu primera aplicación.</p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a href="#clases" class="inline-flex rounded-lg bg-leaf px-5 py-3 font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-green-600">Conoce las clases</a>
+            <a href="#empresa" class="inline-flex rounded-lg border border-white/30 px-5 py-3 font-bold text-white transition hover:bg-white/10">Sobre Colibrí Dev.</a>
+          </div>
         </div>
         <div class="hero-visual relative mx-auto aspect-square w-full max-w-md">
           <div class="absolute inset-[12%] rounded-full border border-white/15"></div>
@@ -84,17 +48,33 @@
             <path d="M102 250 C180 150 240 150 318 250" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3"/>
             <circle cx="210" cy="210" r="14" fill="#fff"/><circle cx="210" cy="210" r="6" fill="#3FA622"/>
           </svg>
-          <div class="absolute bottom-8 right-5 rounded-lg border border-white/15 bg-white/10 px-4 py-3 backdrop-blur"><strong class="text-2xl">IA</strong><span class="block text-xs text-slate-300">aplicada a resultados</span></div>
+          <div class="absolute bottom-8 right-5 rounded-lg border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">          <strong class="text-2xl">Android</strong><span class="block text-xs text-slate-300">ideas que se convierten en apps</span></div>
         </div>
       </div>
     </section>
 
-    <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-      <div class="mb-8 text-center"><p class="text-sm font-bold uppercase tracking-wider text-leaf">Soluciones</p><h2 class="mt-2 text-3xl font-black text-navy">IA para cada necesidad</h2></div>
+    <section id="empresa" class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <div class="grid items-center gap-8 md:grid-cols-[.8fr_1.2fr]">
+        <div><p class="text-sm font-bold uppercase tracking-wider text-leaf">Quiénes somos</p><h2 class="mt-2 text-3xl font-black text-navy">Tecnología que abre oportunidades</h2></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <p class="text-lg leading-relaxed text-slate-700"><strong class="text-navy">Colibrí Dev.</strong> es una empresa dedicada a la formación y el desarrollo tecnológico. Acercamos la programación a personas y organizaciones mediante aprendizaje práctico, acompañamiento y proyectos digitales.</p>
+          <p class="mt-4 leading-relaxed text-slate-600">Nuestro enfoque es aprender haciendo: comprender cada herramienta, construir soluciones paso a paso y aplicar lo aprendido en proyectos reales.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="clases" class="bg-white">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <div class="mb-8 text-center"><p class="text-sm font-bold uppercase tracking-wider text-leaf">Formación</p><h2 class="mt-2 text-3xl font-black text-navy">Clases de programación Android</h2><p class="mx-auto mt-3 max-w-2xl text-slate-600">Aprende a desarrollar aplicaciones móviles utilizando Android Studio y construye una base sólida de programación.</p></div>
       <div class="grid gap-5 md:grid-cols-3">
-        <article class="service-card"><div class="service-icon">01</div><h3>Empresarial</h3><p>Automatización, análisis de datos y asistentes personalizados para optimizar procesos y decisiones.</p></article>
-        <article class="service-card"><div class="service-icon">02</div><h3>Institucional</h3><p>Programas formativos, acompañamiento tecnológico y implementación alineada a objetivos públicos o educativos.</p></article>
-        <article class="service-card"><div class="service-icon">03</div><h3>Personal</h3><p>Formación práctica, asesoría individual y herramientas de IA adaptadas a sus proyectos y habilidades.</p></article>
+        <article class="service-card"><div class="service-icon">01</div><h3>Fundamentos de programación</h3><p>Aprende lógica, variables, condicionales y estructuras necesarias para comenzar a programar.</p></article>
+        <article class="service-card"><div class="service-icon">02</div><h3>Android Studio</h3><p>Conoce el entorno de desarrollo y crea interfaces, pantallas y funciones para aplicaciones Android.</p></article>
+        <article class="service-card"><div class="service-icon">03</div><h3>Proyecto de aplicación</h3><p>Integra lo aprendido en una aplicación móvil paso a paso, con orientación durante el proceso.</p></article>
+      </div>
+      <div class="mt-8 rounded-xl bg-navy p-6 text-white sm:flex sm:items-center sm:justify-between sm:gap-6">
+        <div><h3 class="text-xl font-black">Aprende creando tu propia aplicación</h3><p class="mt-2 text-sm text-slate-300">Contenido práctico, explicación guiada y desarrollo con Android Studio.</p></div>
+        <a href="#certificados" class="mt-5 inline-flex rounded-lg bg-leaf px-5 py-3 font-bold text-white transition hover:bg-green-600 sm:mt-0">Consultar certificados</a>
+      </div>
       </div>
     </section>
 
@@ -112,7 +92,7 @@
           <div class="diploma-frame">
             <div class="diploma-brand">
               <img id="diploma-logo" alt="">
-              <span><strong id="diploma-company-name">COLIBRÍ DEV.</strong><small>GESTIÓN E IMPLEMENTACIÓN DE IA</small></span>
+              <span><strong id="diploma-company-name">COLIBRÍ DEV.</strong><small>TECNOLOGÍA Y FORMACIÓN</small></span>
             </div>
             <div class="diploma-content">
               <p class="diploma-kicker">CERTIFICADO DE CAPACITACIÓN</p>
@@ -130,7 +110,7 @@
     </section>
   </main>
 
-  <footer class="bg-navy px-4 py-8 text-center text-sm text-slate-300"><strong id="footer-company-name" class="text-white">Colibrí Dev.</strong><span class="mx-2 text-leaf">•</span>Gestión e implementación de IA</footer>
+  <footer class="bg-navy px-4 py-8 text-center text-sm text-slate-300"><strong id="footer-company-name" class="text-white">Colibrí Dev.</strong><span class="mx-2 text-leaf">•</span>Tecnología y formación en programación Android</footer>
 
   <div id="login-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="login-title">
     <div class="modal-card max-w-sm"><button class="modal-close" data-close="login-modal" aria-label="Cerrar">×</button><h2 id="login-title" class="text-xl font-black text-navy">Acceso administrador</h2><form id="login-form" class="mt-5 space-y-3"><input id="admin-password" type="password" class="form-control w-full" placeholder="Contraseña" required><div id="login-feedback" class="hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"></div><button class="w-full rounded-lg bg-leaf px-4 py-3 font-bold text-white" type="submit">Ingresar</button></form></div>
@@ -169,60 +149,6 @@
     </div>
   </div>
 
-  <script>
-    const DEFAULT_PASSWORD = 'COLIBRI2026';
-    const DEFAULT_LOGO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff"/><path d="M18 33c8-13 19-16 31-11-8 2-13 7-16 15-5 1-10-1-15-4Z" fill="#3FA622"/><path d="M33 36c-8-7-11-14-8-22 8 5 12 12 12 20Z" fill="#0B224B"/><path d="M47 23l13-8-10 13Z" fill="#F59E0B"/><circle cx="39" cy="27" r="2" fill="#fff"/><path d="M25 36c-3 8-1 13 5 17-9 0-15-4-18-11Z" fill="#84cc16"/></svg>');
-    const KEYS = { certs:'colibri_certs', password:'colibri_admin_password', scriptUrl:'colibri_script_url', companyName:'colibri_company_name', companyLogo:'colibri_company_logo' };
-    const demoCert = { codigo:'COL-2026-001', dni:'12345678', estudiante:'MARIA GOMEZ', programa:'Gestión Práctica de Inteligencia Artificial', tipo:'Institucional', horas:'120 horas académicas', fecha:'2026-12-04' };
-    let certificates = loadCerts();
-
-    function loadCerts() { try { const saved=JSON.parse(localStorage.getItem(KEYS.certs)); return Array.isArray(saved)?saved:[demoCert]; } catch (_) { return [demoCert]; } }
-    function saveCerts() { localStorage.setItem(KEYS.certs,JSON.stringify(certificates)); }
-    function escapeHtml(value) { const div=document.createElement('div'); div.textContent=String(value||''); return div.innerHTML; }
-    function normalizeCert(cert) { return { codigo:String(cert.codigo||'').trim().toUpperCase(), dni:String(cert.dni||'').trim().toUpperCase(), estudiante:String(cert.estudiante||'').trim().toUpperCase(), programa:String(cert.programa||'').trim(), tipo:String(cert.tipo||'Institucional').trim(), horas:String(cert.horas||'').trim(), fecha:String(cert.fecha||'').trim() }; }
-    function getScriptUrl() { return localStorage.getItem(KEYS.scriptUrl)||''; }
-    function jsonp(url,action,payload={}) { return new Promise((resolve,reject)=>{ const callback='__colibri_'+Date.now()+'_'+Math.floor(Math.random()*100000); const script=document.createElement('script'); const timer=setTimeout(()=>finish(new Error('La conexión tardó demasiado')),12000); function finish(error,data) { clearTimeout(timer); delete window[callback]; if(script.parentNode)script.remove(); error?reject(error):resolve(data); } window[callback]=data=>finish(null,data); script.onerror=()=>finish(new Error('Error de conexión con Google Apps Script')); script.src=url+(url.includes('?')?'&':'?')+'action='+encodeURIComponent(action)+'&payload='+encodeURIComponent(JSON.stringify(payload))+'&callback='+encodeURIComponent(callback); document.head.appendChild(script); }); }
-    async function api(action,payload={}) { const url=getScriptUrl(); if(!url)return{ok:false,error:'NO_URL'}; try { const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...payload})}); if(res.ok){const data=await res.json();if(data&&(data.ok||data.error))return data;} } catch (_) {} try { const res=await fetch(url+'?action='+encodeURIComponent(action)+'&payload='+encodeURIComponent(JSON.stringify(payload)));if(res.ok)return await res.json(); } catch (_) {} return jsonp(url,action,payload); }
-    function applyBrand() { const name=localStorage.getItem(KEYS.companyName)||'Colibrí Dev.'; const logo=localStorage.getItem(KEYS.companyLogo)||DEFAULT_LOGO; document.title=name+' | Gestión e implementación de IA'; ['company-name','footer-company-name','admin-company-name'].forEach(id=>document.getElementById(id).textContent=name); document.getElementById('diploma-company-name').textContent=name.toUpperCase(); ['brand-logo','diploma-logo','brand-preview'].forEach(id=>document.getElementById(id).src=logo); document.getElementById('company-name-input').value=name; }
-    function setBrandFeedback(message,success) { const el=document.getElementById('brand-feedback'); el.textContent=message; el.className='mt-3 block text-sm '+(success?'text-green-700':'text-red-700'); }
-    function getLogoFileData(file) { return new Promise((resolve,reject)=>{ const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=()=>reject(new Error('No se pudo leer el archivo seleccionado.')); reader.readAsDataURL(file); }); }
-    async function verify(query) { const clean=String(query||'').trim().toUpperCase();if(!clean)return{ok:false,error:'EMPTY'};if(getScriptUrl()){const remote=await api('verify',{query:clean});if(remote.ok&&remote.certificado)return{ok:true,certificado:normalizeCert(remote.certificado)};}const found=certificates.find(c=>String(c.codigo).toUpperCase()===clean||String(c.dni).toUpperCase()===clean);return found?{ok:true,certificado:normalizeCert(found)}:{ok:false,error:'NOT_FOUND'}; }
-    function showVerifyFeedback(type,message) { const box=document.getElementById('verify-feedback');box.className='mx-auto mt-5 max-w-2xl rounded-lg border px-4 py-3 text-sm font-semibold '+(type==='success'?'border-green-300 bg-green-50 text-green-800':'border-red-200 bg-red-50 text-red-700');box.textContent=message;box.classList.remove('hidden'); }
-    function renderCertificate(cert) { document.getElementById('certificate-result').classList.remove('hidden');document.getElementById('dip-estudiante').textContent=cert.estudiante;document.getElementById('dip-programa').textContent=cert.programa;document.getElementById('dip-tipo').textContent=cert.tipo;document.getElementById('dip-horas').textContent=cert.horas;document.getElementById('dip-fecha').textContent=formatDate(cert.fecha);document.getElementById('dip-codigo').textContent=cert.codigo;const qr=document.getElementById('certificate-qr');qr.innerHTML='';const url=new URL(window.location.href);url.search='';url.searchParams.set('cert',cert.codigo);new QRCode(qr,{text:url.toString(),width:92,height:92,colorDark:'#0B224B',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});document.getElementById('certificate-result').scrollIntoView({behavior:'smooth',block:'center'}); }
-    function formatDate(value) { if(!value)return'Sin fecha';const date=new Date(value+'T00:00:00');return isNaN(date)?value:new Intl.DateTimeFormat('es-ES',{day:'2-digit',month:'long',year:'numeric'}).format(date); }
-    async function handleVerify(raw) { const clean=String(raw||'').trim();document.getElementById('certificate-result').classList.add('hidden');const result=await verify(clean);if(result.ok){showVerifyFeedback('success','Certificado válido y registrado en el sistema.');renderCertificate(result.certificado);}else showVerifyFeedback('error',clean?'No se encontró un certificado con ese código o DNI.':'Ingrese un código de certificado o DNI.'); }
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-    function switchTab(name) { document.querySelectorAll('.admin-tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.tab===name));document.querySelectorAll('.admin-tab-panel').forEach(panel=>panel.classList.add('hidden'));document.getElementById('tab-'+name).classList.remove('hidden');if(name==='tabla')renderTable(); }
-    function resetForm() { document.getElementById('certificate-form').reset();document.getElementById('cert-editing-code').value='';document.getElementById('cert-date').value=new Date().toISOString().slice(0,10);document.getElementById('save-certificate').textContent='Guardar certificado'; }
-    async function saveCertificate(event) { event.preventDefault();const original=document.getElementById('cert-editing-code').value.toUpperCase();const cert=normalizeCert({codigo:document.getElementById('cert-code').value,dni:document.getElementById('cert-dni').value,estudiante:document.getElementById('cert-student').value,programa:document.getElementById('cert-program').value,tipo:document.getElementById('cert-type').value,horas:document.getElementById('cert-hours').value||'120 horas académicas',fecha:document.getElementById('cert-date').value});if(!cert.codigo||!cert.dni||!cert.estudiante||!cert.programa)return;if(original&&original!==cert.codigo)certificates=certificates.filter(c=>c.codigo!==original);const index=certificates.findIndex(c=>c.codigo===cert.codigo);if(index>=0)certificates[index]=cert;else certificates.unshift(cert);saveCerts();if(getScriptUrl())await api('saveCert',cert);resetForm();switchTab('tabla'); }
-    async function deleteCertificate(code) { if(!confirm('¿Eliminar el certificado '+code+'?'))return;certificates=certificates.filter(c=>c.codigo!==code);saveCerts();if(getScriptUrl())await api('deleteCert',{codigo:code});renderTable(); }
-    function editCertificate(code) { const cert=certificates.find(c=>c.codigo===code);if(!cert)return;document.getElementById('cert-editing-code').value=cert.codigo;document.getElementById('cert-code').value=cert.codigo;document.getElementById('cert-dni').value=cert.dni;document.getElementById('cert-student').value=cert.estudiante;document.getElementById('cert-program').value=cert.programa;document.getElementById('cert-type').value=cert.tipo;document.getElementById('cert-hours').value=cert.horas;document.getElementById('cert-date').value=cert.fecha;document.getElementById('save-certificate').textContent='Actualizar certificado';switchTab('emitir'); }
-    function renderTable(filter='') { const term=filter.trim().toUpperCase();const rows=certificates.filter(c=>[c.codigo,c.dni,c.estudiante,c.programa,c.tipo].join(' ').toUpperCase().includes(term));document.getElementById('certificate-table-body').innerHTML=rows.map(c=>`<tr><td><strong>${escapeHtml(c.codigo)}</strong></td><td>${escapeHtml(c.estudiante)}</td><td>${escapeHtml(c.programa)}</td><td>${escapeHtml(c.tipo)}</td><td><button class="table-action" data-view="${escapeHtml(c.codigo)}">Ver</button><button class="table-action" data-edit="${escapeHtml(c.codigo)}">Editar</button><button class="table-action danger" data-delete="${escapeHtml(c.codigo)}">Eliminar</button></td></tr>`).join('')||'<tr><td colspan="5" class="py-8 text-center text-slate-500">No hay certificados.</td></tr>'; }
-    async function syncFromSheet() { const url=document.getElementById('script-url').value.trim();localStorage.setItem(KEYS.scriptUrl,url);const feedback=document.getElementById('sync-feedback');if(!url){feedback.textContent='Ingrese una URL válida.';feedback.className='mt-3 block text-sm text-red-700';return;}feedback.textContent='Sincronizando...';feedback.className='mt-3 block text-sm text-slate-600';const result=await api('getAll');if(result.ok&&Array.isArray(result.certificados)){certificates=result.certificados.map(normalizeCert);saveCerts();feedback.textContent='Sincronización correcta: '+certificates.length+' certificados.';feedback.className='mt-3 block text-sm text-green-700';renderTable();}else{feedback.textContent='No se pudo sincronizar. Verifique permisos y URL.';feedback.className='mt-3 block text-sm text-red-700';} }
-
-    window.addEventListener('DOMContentLoaded',()=>{
-      applyBrand();
-      document.getElementById('cert-date').value=new Date().toISOString().slice(0,10);
-      document.getElementById('script-url').value=getScriptUrl();
-      document.getElementById('verify-form').addEventListener('submit',e=>{e.preventDefault();handleVerify(document.getElementById('verify-input').value);});
-      document.getElementById('admin-access').addEventListener('click',()=>openModal('login-modal'));
-      document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>closeModal(btn.dataset.close)));
-      document.querySelectorAll('.modal').forEach(modal=>modal.addEventListener('click',e=>{if(e.target===modal)closeModal(modal.id);}));
-      document.getElementById('login-form').addEventListener('submit',e=>{e.preventDefault();const pass=document.getElementById('admin-password').value;const saved=localStorage.getItem(KEYS.password)||DEFAULT_PASSWORD;if(pass===saved){closeModal('login-modal');openModal('admin-modal');renderTable();}else{const fb=document.getElementById('login-feedback');fb.textContent='Contraseña incorrecta.';fb.classList.remove('hidden');}});
-      document.querySelectorAll('.admin-tab').forEach(tab=>tab.addEventListener('click',()=>switchTab(tab.dataset.tab)));
-      document.getElementById('certificate-form').addEventListener('submit',saveCertificate);
-      document.getElementById('reset-certificate-form').addEventListener('click',resetForm);
-      document.getElementById('certificate-search').addEventListener('input',e=>renderTable(e.target.value));
-      document.getElementById('certificate-table-body').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;if(btn.dataset.view)handleVerify(btn.dataset.view);if(btn.dataset.edit)editCertificate(btn.dataset.edit);if(btn.dataset.delete)deleteCertificate(btn.dataset.delete);});
-      document.getElementById('save-script-url').addEventListener('click',syncFromSheet);
-      document.getElementById('password-form').addEventListener('submit',e=>{e.preventDefault();const one=document.getElementById('new-password').value,two=document.getElementById('confirm-password').value,fb=document.getElementById('password-feedback');if(one!==two){fb.textContent='Las contraseñas no coinciden.';fb.className='mt-3 block text-sm text-red-700';return;}localStorage.setItem(KEYS.password,one);e.target.reset();fb.textContent='Contraseña actualizada.';fb.className='mt-3 block text-sm text-green-700';});
-      document.getElementById('company-logo-input').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){setBrandFeedback('Seleccione un archivo de imagen válido.',false);e.target.value='';return;}if(file.size>512*1024){setBrandFeedback('El logo supera el límite de 512 KB.',false);e.target.value='';return;}try{document.getElementById('brand-preview').src=await getLogoFileData(file);setBrandFeedback('Vista previa lista. Pulse Guardar identidad para aplicar el logo.',true);}catch(error){setBrandFeedback(error.message,false);}});
-      document.getElementById('save-brand').addEventListener('click',async()=>{const name=document.getElementById('company-name-input').value.trim();if(!name){setBrandFeedback('Ingrese el nombre de la empresa.',false);return;}const file=document.getElementById('company-logo-input').files[0];if(file&&file.size>512*1024){setBrandFeedback('El logo supera el límite de 512 KB.',false);return;}try{const logo=file?await getLogoFileData(file):null;localStorage.setItem(KEYS.companyName,name);if(logo)localStorage.setItem(KEYS.companyLogo,logo);applyBrand();document.getElementById('company-logo-input').value='';setBrandFeedback(logo?'Nombre y logo guardados en este navegador.':'Nombre de la empresa guardado en este navegador.',true);}catch(error){setBrandFeedback('No se pudo guardar la identidad. Pruebe con una imagen más pequeña o libere espacio del navegador.',false);}});
-      document.getElementById('reset-brand').addEventListener('click',()=>{localStorage.removeItem(KEYS.companyName);localStorage.removeItem(KEYS.companyLogo);document.getElementById('company-logo-input').value='';applyBrand();setBrandFeedback('Se restauraron el nombre y el logo iniciales.',true);});
-      document.getElementById('print-certificate').addEventListener('click',()=>window.print());
-      const cert=new URLSearchParams(window.location.search).get('cert');if(cert){document.getElementById('verify-input').value=cert;handleVerify(cert);}else if(getScriptUrl())api('getAll').then(r=>{if(r.ok&&Array.isArray(r.certificados)&&r.certificados.length){certificates=r.certificados.map(normalizeCert);saveCerts();}});
-    });
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
