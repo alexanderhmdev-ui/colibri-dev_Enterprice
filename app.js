@@ -117,7 +117,8 @@ function postMessageRequest(url,action,payload={}) {
       if(error) reject(error); else resolve(data);
     }
     function onMessage(event) {
-      if(event.source!==frame.contentWindow||!event.data||event.data.requestId!==requestId||event.data.source!=='colibri-apps-script') return;
+      const isAppsScriptSandbox=/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/i.test(event.origin);
+      if((event.source!==frame.contentWindow&&!isAppsScriptSandbox)||!event.data||event.data.requestId!==requestId||event.data.source!=='colibri-apps-script') return;
       finish(null,event.data.result);
     }
     window.addEventListener('message',onMessage);
@@ -235,6 +236,7 @@ async function authenticateAdmin(event) {
     const message=result.error==='ADMIN_PASSWORD_NOT_CONFIGURED'?'Configura la contraseña en Apps Script ejecutando configureAdminPassword().':
       result.error==='INVALID_PASSWORD'?'La contraseña no es correcta.':
       result.error==='OAUTH_NOT_CONFIGURED'?'La versión publicada de Apps Script está desactualizada. Reemplaza su código por Codigo.gs y despliega una nueva versión.':
+      result.error==='La solicitud a Google Apps Script agotó el tiempo de espera.'?'Apps Script tardó demasiado en responder. Revisa la implementación y vuelve a intentar.':
       'No se pudo validar el acceso. Comprueba la conexión con Apps Script e inténtalo de nuevo.';
     setLoginFeedback(message);
     return;
