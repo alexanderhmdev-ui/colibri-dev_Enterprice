@@ -29,6 +29,11 @@ jobs:
         run: npm ci
       - name: Build site
         run: npm run build
+      - name: Verify built assets
+        run: |
+          grep -Eq '<link rel="stylesheet"[^>]+/colibri-dev_Enterprice/assets/[^"]+\.css' dist/index.html
+          grep -Eq '<script type="module"[^>]+/colibri-dev_Enterprice/assets/[^"]+\.js' dist/index.html
+          test -d dist/assets
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
