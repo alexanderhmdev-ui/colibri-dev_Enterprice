@@ -234,6 +234,7 @@ async function authenticateAdmin(event) {
   if(!result.ok) {
     const message=result.error==='ADMIN_PASSWORD_NOT_CONFIGURED'?'Configura la contraseña en Apps Script ejecutando configureAdminPassword().':
       result.error==='INVALID_PASSWORD'?'La contraseña no es correcta.':
+      result.error==='OAUTH_NOT_CONFIGURED'?'La versión publicada de Apps Script está desactualizada. Reemplaza su código por Codigo.gs y despliega una nueva versión.':
       'No se pudo validar el acceso. Comprueba la conexión con Apps Script e inténtalo de nuevo.';
     setLoginFeedback(message);
     return;
