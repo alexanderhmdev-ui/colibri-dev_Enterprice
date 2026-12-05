@@ -2,7 +2,8 @@ import './app.config.js';
 
 const DEFAULT_LOGO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff"/><path d="M18 33c8-13 19-16 31-11-8 2-13 7-16 15-5 1-10-1-15-4Z" fill="#3FA622"/><path d="M33 36c-8-7-11-14-8-22 8 5 12 12 12 20Z" fill="#0B224B"/><path d="M47 23l13-8-10 13Z" fill="#F59E0B"/><circle cx="39" cy="27" r="2" fill="#fff"/><path d="M25 36c-3 8-1 13 5 17-9 0-15-4-18-11Z" fill="#84cc16"/></svg>');
 const KEYS = { scriptUrl:'colibri_script_url', companyName:'colibri_company_name', companyLogo:'colibri_company_logo' };
-const SCREEN_IDS = { inicio:'inicio', empresa:'empresa', clases:'clases', certificados:'certificados', terminos:'terminos', admin:'admin-screen' };
+const SCREEN_IDS = { inicio:'inicio', empresa:'empresa', formacion:'clases', cursos:'cursos', ayuda:'ayuda', contacto:'contacto', certificados:'certificados', terminos:'terminos', admin:'admin-screen' };
+const SCREEN_ALIASES = { clases:'formacion' };
 
 let certificates = [];
 let isAdmin = false;
@@ -12,6 +13,7 @@ let pendingImports = [];
 let gradeSelections = {};
 
 function navigateTo(screen, options={}) {
+  screen=SCREEN_ALIASES[screen]||screen;
   if(!Object.prototype.hasOwnProperty.call(SCREEN_IDS,screen)) screen='inicio';
   if(screen==='admin'&&!isAdmin) { openModal('login-modal'); return false; }
   const destination=document.getElementById(SCREEN_IDS[screen]);
@@ -36,7 +38,8 @@ function navigateTo(screen, options={}) {
 }
 function screenFromLocation() {
   if(new URLSearchParams(window.location.search).get('cert')) return 'certificados';
-  const route=window.location.hash.slice(1);
+  const rawRoute=window.location.hash.slice(1);
+  const route=SCREEN_ALIASES[rawRoute]||rawRoute;
   return Object.prototype.hasOwnProperty.call(SCREEN_IDS,route)?route:'inicio';
 }
 
@@ -72,8 +75,9 @@ function applyBrand() {
   document.title=name+' | Tecnología y formación';
   ['company-name','footer-company-name','admin-company-name'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=name; });
   const diplomaName=document.getElementById('diploma-company-name'); if(diplomaName) diplomaName.textContent=name.toUpperCase();
-  ['brand-logo','diploma-logo','brand-preview'].forEach(id=>{ const el=document.getElementById(id); if(el) el.src=logo; });
+  ['brand-logo','diploma-logo','brand-preview','footer-logo'].forEach(id=>{ const el=document.getElementById(id); if(el) el.src=logo; });
   const nameInput=document.getElementById('company-name-input'); if(nameInput) nameInput.value=name;
+  const footerShort=document.getElementById('footer-company-short'); if(footerShort) footerShort.textContent=name;
 }
 function setBrandFeedback(message,success) {
   const el=document.getElementById('brand-feedback');
@@ -240,13 +244,105 @@ async function authenticateAdmin(event) {
   closeModal('login-modal');
   navigateTo('admin');
   const refresh=await refreshCertificates();
-  if(!refresh.ok) showSyncFeedback('Acceso autorizado, pero no se pudo cargar Google Sheets. Revise la conexión.',false);
+  if(!refresh.ok) {
+    showSyncFeedback('Acceso autorizado, pero no se pudo cargar Google Sheets. Revise la conexión.',false);
+    setDashboardConnection(false);
+    renderAdminDashboard();
+  }
   renderTable();
-}function switchTab(name) {
-  document.querySelectorAll('.admin-tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.tab===name));
+}
+function setDashboardConnection(connected) {
+  const status=document.getElementById('dashboard-status');
+  const feedback=document.getElementById('dashboard-feedback');
+  const live=document.querySelector('.dashboard-live');
+  if(status) status.textContent=connected?'Conectado a Sheets':'Sin conexión';
+  if(live) {
+    live.classList.toggle('is-connected',connected);
+    live.classList.toggle('is-error',!connected);
+  }
+  if(feedback) {
+    feedback.textContent=connected?'Datos actualizados desde Google Sheets.':'No se pudo sincronizar con Google Sheets. Revisa la conexión en Configuración.';
+    feedback.classList.toggle('hidden',connected);
+    feedback.classList.toggle('is-error',!connected);
+  }
+}
+function certificateMonth(value) {
+  if(!value) return '';
+  let date;
+  if(value instanceof Date) date=value;
+  else {
+    const text=String(value).trim();
+    const iso=text.match(/^(\d{4})-(\d{2})/);
+    const local=text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if(iso) return `${iso[1]}-${iso[2]}`;
+    if(local) date=new Date(Number(local[3]),Number(local[2])-1,1);
+    else date=new Date(text);
+  }
+  if(!date||isNaN(date.getTime())) return '';
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`;
+}
+function monthTitle(value) {
+  const [year,month]=value.split('-').map(Number);
+  if(!year||!month) return value;
+  return new Intl.DateTimeFormat('es',{month:'long',year:'numeric'}).format(new Date(year,month-1,1));
+}
+function renderAdminDashboard() {
+  const students=new Set(certificates.map(cert=>cert.dni||cert.estudiante).filter(Boolean));
+  const programs=[...new Set(certificates.map(cert=>cert.programa).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  const approved=certificates.filter(cert=>(cert.estado||statusForAverage(cert.promedio))==='APROBADO').length;
+  document.getElementById('dashboard-students').textContent=String(students.size);
+  document.getElementById('dashboard-programs').textContent=String(programs.length);
+  document.getElementById('dashboard-certificates').textContent=String(certificates.length);
+  document.getElementById('dashboard-approved').textContent=String(approved);
+  document.getElementById('dashboard-approval-rate').textContent=certificates.length
+    ? `${Math.round(approved/certificates.length*100)}% de los registros`
+    : 'Aún no hay registros';
+
+  const programSelect=document.getElementById('dashboard-program-filter');
+  const periodSelect=document.getElementById('dashboard-period-filter');
+  const months=[...new Set(certificates.map(cert=>certificateMonth(cert.fecha)).filter(Boolean))].sort().reverse();
+  const previousProgram=programSelect.value||'all';
+  const previousPeriod=periodSelect.value||'all';
+  programSelect.innerHTML='<option value="all">Todos</option>'+programs.map(program=>`<option value="${escapeAttr(program)}">${escapeHtml(program)}</option>`).join('');
+  periodSelect.innerHTML='<option value="all">Todos</option>'+months.map(month=>`<option value="${month}">${escapeHtml(monthTitle(month))}</option>`).join('');
+  programSelect.value=programs.includes(previousProgram)?previousProgram:'all';
+  periodSelect.value=months.includes(previousPeriod)?previousPeriod:'all';
+
+  const selectedProgram=programSelect.value;
+  const selectedPeriod=periodSelect.value;
+  const scoped=certificates.filter(cert=>selectedProgram==='all'||cert.programa===selectedProgram);
+  const recent=certificates
+    .filter(cert=>(selectedProgram==='all'||cert.programa===selectedProgram)&&(selectedPeriod==='all'||certificateMonth(cert.fecha)===selectedPeriod))
+    .sort((a,b)=>certificateMonth(b.fecha).localeCompare(certificateMonth(a.fecha))||String(b.fecha||'').localeCompare(String(a.fecha||'')))
+    .slice(0,6);
+  const monthly=[];
+  const current=new Date();
+  for(let offset=5;offset>=0;offset--) {
+    const date=new Date(current.getFullYear(),current.getMonth()-offset,1);
+    const key=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`;
+    monthly.push({key,label:new Intl.DateTimeFormat('es',{month:'short'}).format(date),count:scoped.filter(cert=>certificateMonth(cert.fecha)===key).length});
+  }
+  const maxCount=Math.max(1,...monthly.map(item=>item.count));
+  const hasMonthlyData=monthly.some(item=>item.count>0);
+  document.getElementById('dashboard-chart').innerHTML=monthly.map(item=>`<div class="chart-column" aria-label="${escapeAttr(monthTitle(item.key))}: ${item.count} certificados"><span>${item.count||''}</span><div class="chart-bar-track"><i style="--bar-height:${item.count?Math.max(8,Math.round(item.count/maxCount*100)):0}%"></i></div><small>${escapeHtml(item.label)}</small></div>`).join('');
+  document.getElementById('dashboard-chart-empty').classList.toggle('hidden',hasMonthlyData);
+  document.getElementById('dashboard-chart').classList.toggle('has-no-data',!hasMonthlyData);
+  document.getElementById('dashboard-recent').innerHTML=recent.map(cert=>{
+    const state=cert.estado||statusForAverage(cert.promedio);
+    return `<tr><td><strong>${escapeHtml(cert.estudiante||'Sin nombre')}</strong></td><td>${escapeHtml(cert.programa||'—')}</td><td>${escapeHtml(formatDate(cert.fecha))}</td><td><span class="status-pill status-${state.toLowerCase()}">${escapeHtml(state)}</span></td></tr>`;
+  }).join('');
+  document.getElementById('dashboard-recent-empty').classList.toggle('hidden',recent.length>0);
+}
+function switchTab(name) {
+  document.querySelectorAll('.admin-tab').forEach(tab=>{
+    const active=tab.dataset.tab===name;
+    tab.classList.toggle('active',active);
+    tab.setAttribute('aria-selected',String(active));
+  });
   document.querySelectorAll('.admin-tab-panel').forEach(panel=>panel.classList.add('hidden'));
   document.getElementById('tab-'+name).classList.remove('hidden');
   if(name==='tabla') renderTable();
+  if(name==='resumen') renderAdminDashboard();
 }
 function resetForm() {
   document.getElementById('certificate-form').reset();
@@ -316,7 +412,13 @@ async function refreshCertificates() {
   const response=await api('getAll');
   if(response.ok&&Array.isArray(response.certificados)) {
     certificates=response.certificados.map(normalizeCert);
-    if(isAdmin) renderTable(document.getElementById('certificate-search').value);
+    if(isAdmin) {
+      setDashboardConnection(true);
+      renderAdminDashboard();
+      renderTable(document.getElementById('certificate-search').value);
+    }
+  } else if(isAdmin) {
+    setDashboardConnection(false);
   }
   return response;
 }
@@ -504,6 +606,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   });
   document.getElementById('cert-date').value=localDate();
   document.getElementById('script-url').value=getScriptUrl();
+  document.getElementById('footer-year').textContent=String(new Date().getFullYear());
   document.getElementById('verify-form').addEventListener('submit',e=>{e.preventDefault();handleVerify(document.getElementById('verify-input').value);});
   document.getElementById('admin-access').addEventListener('click',()=>{
     if(isAdmin) navigateTo('admin');
@@ -516,6 +619,9 @@ window.addEventListener('DOMContentLoaded',()=>{
     isAdmin=false; adminSessionToken=''; navigateTo('inicio');
   });
   document.querySelectorAll('.admin-tab').forEach(tab=>tab.addEventListener('click',()=>switchTab(tab.dataset.tab)));
+  document.querySelectorAll('[data-open-tab]').forEach(button=>button.addEventListener('click',()=>switchTab(button.dataset.openTab)));
+  document.getElementById('dashboard-program-filter').addEventListener('change',renderAdminDashboard);
+  document.getElementById('dashboard-period-filter').addEventListener('change',renderAdminDashboard);
   document.getElementById('certificate-form').addEventListener('submit',saveCertificate);
   document.getElementById('reset-certificate-form').addEventListener('click',resetForm);
   document.getElementById('certificate-search').addEventListener('input',e=>renderTable(e.target.value));
