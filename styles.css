@@ -16,7 +16,7 @@ body { margin: 0; font-family: "Segoe UI", Tahoma, sans-serif; background: var(-
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 ::selection { color: #fff; background: var(--leaf); }
-.screen-container { min-height: calc(100vh - 76px); }
+.screen-container { min-height: 0; }
 .app-screen { min-height: calc(100vh - 76px); }
 .site-header { position: sticky; top: 0; z-index: 50; isolation: isolate; background-color: var(--navy); color: #fff; box-shadow: 0 8px 24px rgba(7,25,54,.16); }
 .site-header > div { background-color: var(--navy); }
