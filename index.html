@@ -82,14 +82,14 @@
     <section id="certificados" data-screen-view="certificados" class="app-screen hidden motion-safe:animate-cinematic-enter certificate-screen">
       <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:py-14">
         <div class="grid items-center gap-10 lg:grid-cols-[1fr_.9fr]">
-          <div class="certificate-intro"><p class="eyebrow">Validación digital</p><h1 class="mt-3 text-4xl font-black leading-tight text-navy sm:text-5xl">Un certificado que puedes verificar.</h1><p class="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">Consulta la validez de una certificación de Colibrí Dev. con el código emitido o el documento del estudiante.</p><figure class="certificate-visual mt-8"><img src="https://images.unsplash.com/photo-1753613648242-6b6c5b88e4d1?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Estudiante revisando contenidos académicos y digitales desde un computador" loading="lazy"><figcaption><span class="caption-dot"></span>Validación rápida y segura</figcaption></figure></div>
-          <div class="verify-panel"><div class="verify-panel-mark" aria-hidden="true">✓</div><h2 class="text-2xl font-black text-navy">Verificar certificado</h2><p class="mt-2 text-sm leading-relaxed text-slate-500">Ingresa el código del diploma o el DNI del estudiante.</p>
+          <div class="certificate-intro"><p class="eyebrow">Validación digital</p><h1 class="mt-3 text-4xl font-black leading-tight text-navy sm:text-5xl">Un certificado que puedes verificar.</h1><p class="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">Consulta la validez de una certificación de Colibrí Dev. con el código emitido.</p><figure class="certificate-visual mt-8"><img src="https://images.unsplash.com/photo-1753613648242-6b6c5b88e4d1?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Estudiante revisando contenidos académicos y digitales desde un computador" loading="lazy"><figcaption><span class="caption-dot"></span>Validación rápida y segura</figcaption></figure></div>
+          <div class="verify-panel"><div class="verify-panel-mark" aria-hidden="true">✓</div><h2 class="text-2xl font-black text-navy">Verificar certificado</h2><p class="mt-2 text-sm leading-relaxed text-slate-500">Ingresa el código del diploma para verificar su validez.</p>
             <form id="verify-form" class="mt-6 grid gap-3">
-              <label class="sr-only" for="verify-input">Código o DNI</label>
-              <input id="verify-input" class="form-control" placeholder="Ej. COL-2026-0012 o 12345678" autocomplete="off">
+              <label class="sr-only" for="verify-input">Código del certificado</label>
+              <input id="verify-input" class="form-control" placeholder="Código del certificado" autocomplete="off" required>
               <button class="rounded-lg bg-navy px-6 py-3 font-bold text-white transition hover:bg-leaf" type="submit">Validar certificado <span aria-hidden="true">→</span></button>
             </form>
-            <p class="mt-4 text-xs leading-relaxed text-slate-500">Al validar un registro aprobado por primera vez, se genera y archiva una copia PDF en Drive.</p>
+            <p class="mt-4 text-xs leading-relaxed text-slate-500">La consulta pública solo acepta el código del certificado. No ingreses tu DNI.</p>
           </div>
         </div>
         <div id="verify-feedback" class="mx-auto mt-6 hidden max-w-3xl rounded-xl border px-4 py-3 text-sm font-semibold" role="status"></div>
@@ -99,14 +99,14 @@
             <div class="diploma-content"><p class="diploma-kicker">CERTIFICADO DE CAPACITACIÓN</p><p>Otorgado a</p><h3 id="dip-estudiante">ESTUDIANTE</h3><p>por haber completado satisfactoriamente el programa</p><h4 id="dip-programa">Programa de formación</h4><div class="diploma-meta"><span id="dip-tipo">Tipo</span><span id="dip-horas">Horas</span><span id="dip-promedio" class="hidden"></span><span id="dip-fecha">Fecha</span></div></div>
             <div class="diploma-footer"><div><strong>Código</strong><span id="dip-codigo">COL-000</span></div><div id="certificate-qr" class="qr-box"></div></div>
           </div>
-          <div class="mt-4 flex flex-wrap justify-center gap-3"><button id="print-certificate" class="rounded-lg border border-navy px-5 py-2.5 font-bold text-navy hover:bg-navy hover:text-white">Imprimir diploma</button><a id="open-drive-certificate" class="hidden rounded-lg bg-leaf px-5 py-2.5 font-bold text-white hover:bg-green-700" target="_blank" rel="noopener">Abrir PDF guardado en Drive</a></div>
+          <div class="mt-4 flex flex-wrap justify-center gap-3"><button id="print-certificate" class="rounded-lg border border-navy px-5 py-2.5 font-bold text-navy hover:bg-navy hover:text-white">Imprimir diploma</button></div>
         </article>
       </div>
     </section>
   </main>
 
   <div id="login-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="login-title">
-    <div class="modal-card max-w-sm"><button class="modal-close" data-close="login-modal" aria-label="Cerrar">×</button><h2 id="login-title" class="text-xl font-black text-navy">Acceso administrador</h2><form id="login-form" class="mt-5 space-y-3"><input id="admin-password" type="password" class="form-control w-full" placeholder="Contraseña" required><div id="login-feedback" class="hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"></div><button class="w-full rounded-lg bg-leaf px-4 py-3 font-bold text-white" type="submit">Ingresar</button></form></div>
+    <div class="modal-card max-w-sm"><button class="modal-close" data-close="login-modal" aria-label="Cerrar">×</button><h2 id="login-title" class="text-xl font-black text-navy">Acceso administrador</h2><p class="mt-2 text-sm text-slate-600">Ingresa con la cuenta Google autorizada por Colibrí Dev.</p><div id="google-signin-button" class="mt-5 min-h-10"></div><div id="login-feedback" class="mt-3 hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="status"></div></div>
   </div>
 
   <section id="admin-screen" data-screen-view="admin" class="app-screen hidden admin-screen">
@@ -117,7 +117,7 @@
         <section id="tab-emitir" class="admin-tab-panel">
           <form id="certificate-form" class="grid gap-4 md:grid-cols-2">
             <input type="hidden" id="cert-editing-code">
-            <div><label>Código *</label><input id="cert-code" class="form-control" required placeholder="COL-2026-001"></div>
+            <div><label>Código de verificación</label><input id="cert-code" class="form-control" readonly placeholder="Se genera automáticamente"></div>
             <div><label>DNI *</label><input id="cert-dni" class="form-control" required placeholder="12345678"></div>
             <div class="md:col-span-2"><label>Estudiante *</label><input id="cert-student" class="form-control" required placeholder="Nombre completo"></div>
             <div class="md:col-span-2"><label>Programa *</label><input id="cert-program" class="form-control" required placeholder="Nombre del programa"></div>
@@ -133,7 +133,7 @@
             <div class="import-intro">
               <span class="eyebrow">Carga de estudiantes</span>
               <h3>Importar calificaciones desde Excel</h3>
-              <p>El sistema conserva las columnas originales, calcula el promedio simple si no existe uno en el archivo y genera un código para cada estudiante. La nota mínima para aprobar y emitir el certificado es 10,5.</p>
+              <p>El sistema procesa solo los datos requeridos para el certificado y calcula el promedio simple cuando hay notas reconocidas. La nota mínima para aprobar y emitir el certificado es 10,5; los nuevos códigos se generan en Apps Script.</p>
             </div>
             <label for="excel-file" class="upload-dropzone">
               <span class="upload-mark" aria-hidden="true">↑</span>
@@ -157,8 +157,8 @@
         </section>
         <section id="tab-config" class="admin-tab-panel hidden">
           <div class="grid gap-5 lg:grid-cols-2">
-            <div class="config-box"><h3>Conexión Google</h3><p class="mb-4 text-sm text-slate-600">La hoja y carpeta de Colibrí Dev. ya están definidas en el Apps Script. Para activarla:</p><ol class="mb-4 list-inside list-decimal space-y-1 text-sm text-slate-600"><li>Abra el Sheet y vaya a <strong>Extensiones → Apps Script</strong>.</li><li>Reemplace el contenido por el archivo <code>Codigo.gs</code> de esta aplicación.</li><li>Ejecute una vez <code>initializeAdminPassword()</code> desde Apps Script.</li><li>Publique como aplicación web con acceso para estudiantes, ejecútela como su cuenta y autorice Sheets, Drive y Docs.</li><li>Pegue aquí la URL terminada en <code>/exec</code> y cambie la clave inicial desde el panel.</li></ol><p class="mb-4 text-xs leading-relaxed text-slate-500">Los PDF heredan los permisos de la carpeta de Drive. Compruebe que los estudiantes puedan abrirla según la política de su institución.</p><label for="script-url">URL de Google Apps Script (.../exec)</label><input id="script-url" type="url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec"><button id="save-script-url" class="mt-3 rounded-lg bg-navy px-4 py-2.5 font-bold text-white" type="button">Guardar y sincronizar</button><p id="sync-feedback" class="mt-3 hidden text-sm"></p><div class="mt-4 flex flex-wrap gap-3 text-sm"><a class="font-bold text-navy underline" href="https://docs.google.com/spreadsheets/d/1zClwrOQXAckQtS2ADF8Gko5w3gJUQfawENbc5vHLgK4/edit" target="_blank" rel="noopener">Abrir Google Sheets</a><a class="font-bold text-navy underline" href="https://drive.google.com/drive/folders/1Q-xdAVxOdpwdDbPfMKKz0cLsO9u3Rqxj" target="_blank" rel="noopener">Abrir carpeta de certificados</a></div></div>
-            <div class="config-box"><h3>Seguridad</h3><p>Clave inicial de Apps Script: <code>COLIBRI2026</code>. Cámbiela al configurar.</p><form id="password-form" class="mt-3 space-y-3"><input id="new-password" type="password" class="form-control w-full" placeholder="Nueva contraseña" minlength="8" required><input id="confirm-password" type="password" class="form-control w-full" placeholder="Confirmar contraseña" minlength="8" required><button class="rounded-lg bg-leaf px-4 py-2.5 font-bold text-white" type="submit">Actualizar clave</button></form><p id="password-feedback" class="mt-3 hidden text-sm"></p></div>
+            <div class="config-box"><h3>Conexión Google</h3><p class="mb-4 text-sm text-slate-600">La URL de Apps Script es pública y se configura primero en <code>app.config.js</code>. El panel puede sincronizar registros una vez que el administrador haya iniciado sesión.</p><label for="script-url">URL de Google Apps Script (.../exec)</label><input id="script-url" type="url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec"><button id="save-script-url" class="mt-3 rounded-lg bg-navy px-4 py-2.5 font-bold text-white" type="button">Guardar y sincronizar</button><p id="sync-feedback" class="mt-3 hidden text-sm"></p><div class="mt-4 flex flex-wrap gap-3 text-sm"><a class="font-bold text-navy underline" href="https://docs.google.com/spreadsheets/d/1zClwrOQXAckQtS2ADF8Gko5w3gJUQfawENbc5vHLgK4/edit" target="_blank" rel="noopener">Abrir Google Sheets</a><a class="font-bold text-navy underline" href="https://drive.google.com/drive/folders/1Q-xdAVxOdpwdDbPfMKKz0cLsO9u3Rqxj" target="_blank" rel="noopener">Abrir carpeta de certificados</a></div></div>
+            <div class="config-box"><h3>Acceso administrativo</h3><p class="text-sm leading-relaxed text-slate-600">El panel usa Google Identity Services. Apps Script verifica cada token y el correo permitido en cada operación. La credencial vive solo en memoria; no se guarda en el navegador ni se envía en la URL.</p><ol class="mt-3 list-inside list-decimal space-y-1 text-xs leading-relaxed text-slate-500"><li>Configura el cliente OAuth Web y autoriza el origen de GitHub Pages.</li><li>En Apps Script → Propiedades de secuencia de comandos configura <code>COLIBRI_GOOGLE_CLIENT_ID</code>, <code>COLIBRI_ADMIN_EMAILS</code> (correos separados por coma) y <code>COLIBRI_FRONTEND_ORIGINS</code> (orígenes HTTPS exactos).</li><li>Usa el mismo ID de cliente en <code>app.config.js</code>; configura ahí también <code>appsScriptUrl</code>.</li><li>Despliega Apps Script para ejecutarse como la cuenta propietaria con acceso web público; solo la verificación mínima es pública y cada operación administrativa exige una cuenta autorizada.</li><li>Autoriza Sheets, Drive, Docs y UrlFetch; ejecuta <code>removeLegacyAdminPassword()</code> una vez para retirar la propiedad antigua.</li></ol><p class="mt-3 text-xs leading-relaxed text-slate-500">Mantén la hoja y la carpeta privadas; no configures sus permisos como públicos.</p></div>
             <div class="config-box lg:col-span-2"><h3>Identidad de la empresa</h3><div class="grid gap-4 md:grid-cols-2"><div><label for="company-name-input">Nombre de la empresa</label><input id="company-name-input" class="form-control" maxlength="80" placeholder="Nombre de la empresa"><p class="mt-2 text-xs text-slate-500">Se actualizará en el encabezado, diploma y pie de página.</p></div><div><label for="company-logo-input">Logo de la empresa</label><input id="company-logo-input" type="file" accept="image/*" class="form-control"><img id="brand-preview" class="brand-preview" alt="Vista previa del logo"><p class="mt-2 text-xs text-slate-500">Imagen PNG, JPG, WEBP o similar; máximo 512 KB.</p></div></div><div class="mt-4 flex flex-wrap items-center gap-3"><button id="save-brand" class="rounded-lg bg-leaf px-4 py-2.5 font-bold text-white" type="button">Guardar identidad</button><button id="reset-brand" class="rounded-lg border border-slate-300 px-4 py-2.5 font-bold text-slate-700" type="button">Restaurar valores iniciales</button></div><p id="brand-feedback" class="mt-3 hidden text-sm" role="status"></p></div>
           </div>
         </section>
@@ -168,6 +168,7 @@
 
   <footer class="bg-navy px-4 py-8 text-center text-sm text-slate-300"><strong id="footer-company-name" class="text-white">Colibrí Dev.</strong><span class="mx-2 text-leaf">•</span>Tecnología y formación en programación Android</footer>
 
+  <script src="app.config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

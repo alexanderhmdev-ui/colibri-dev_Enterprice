@@ -2,147 +2,246 @@ var SPREADSHEET_ID = '1zClwrOQXAckQtS2ADF8Gko5w3gJUQfawENbc5vHLgK4';
 var DRIVE_FOLDER_ID = '1Q-xdAVxOdpwdDbPfMKKz0cLsO9u3Rqxj';
 var SHEET_NAME = 'certificados';
 var HEADERS = ['codigo', 'dni', 'estudiante', 'programa', 'tipo', 'horas', 'fecha', 'promedio', 'estado', 'driveFileId', 'driveUrl'];
+var AUDIT_SHEET_NAME = 'Auditoria';
+var AUDIT_HEADERS = ['eventoId', 'usuarioId', 'accion', 'entidad', 'entidadId', 'fecha', 'resultado'];
 
 function doGet(e) {
-  var callback = e && e.parameter ? String(e.parameter.callback || '') : '';
-  var action = e && e.parameter ? String(e.parameter.action || 'getAll') : 'getAll';
-  var payload = {};
-  if (e && e.parameter && e.parameter.payload) {
-    try { payload = JSON.parse(e.parameter.payload); } catch (error) { payload = {}; }
-  }
-  return processRequest(action, payload, callback);
+  return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'POST_REQUIRED' }))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
-  var body = {};
-  try {
-    body = e && e.postData && e.postData.contents ? JSON.parse(e.postData.contents) : {};
-  } catch (error) {
-    body = {};
+  var parameters = e && e.parameter ? e.parameter : {};
+  var requestId = String(parameters.requestId || '');
+  var origin = String(parameters.frontendOrigin || '');
+  var rawBody = e && e.postData && e.postData.contents ? String(e.postData.contents) : '';
+  var payloadText = String(parameters.payload || rawBody);
+  if (payloadText.length > 100000) {
+    return postMessageResponse({ ok: false, error: 'REQUEST_TOO_LARGE' }, requestId, origin);
   }
-  var action = String(body.action || 'getAll');
-  return processRequest(action, body, '');
+  var body = {};
+  if (parameters.payload) {
+    try { body = JSON.parse(parameters.payload); } catch (error) { body = {}; }
+  } else if (rawBody) {
+    try { body = JSON.parse(rawBody); } catch (error) { body = {}; }
+  }
+  var action = String(parameters.action || body.action || '');
+  if (!requestId) requestId = String(body.requestId || '');
+  if (!origin) origin = String(body.frontendOrigin || '');
+  var result = processRequest(action, body);
+  return postMessageResponse(result, requestId, origin);
 }
 
-function processRequest(action, payload, callback) {
-  var adminActions = ['getAll', 'saveCert', 'deleteCert', 'importBatch'];
-  var writeActions = ['saveCert', 'deleteCert', 'importBatch', 'verify', 'changeAdminPassword'];
-  if (callback && !/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/.test(callback)) callback = '';
+function processRequest(action, payload) {
+  payload = payload || {};
+  if (action === 'verify') return verifyPublicCertificate(payload.query);
+  var allowedActions = ['adminAuth', 'getAll', 'saveCert', 'deleteCert', 'importBatch', 'generatePdf'];
+  if (allowedActions.indexOf(action) === -1) return { ok: false, error: 'UNKNOWN_ACTION' };
+
+  var identity = verifyGoogleAdmin(payload.googleCredential);
+  if (!identity.ok) {
+    if (identity.email) recordAudit(identity.email, action, '', 'DENIED');
+    return { ok: false, error: identity.error };
+  }
   if (action === 'adminAuth') {
-    return jsonResponse(isAdminPassword(payload.adminPassword) ? { ok: true } : { ok: false, error: adminPasswordConfigured() ? 'INVALID_PASSWORD' : 'ADMIN_NOT_INITIALIZED' }, callback);
-  }
-  if (adminActions.indexOf(action) !== -1 && !isAdminPassword(payload.adminPassword)) {
-    return jsonResponse({ ok: false, error: adminPasswordConfigured() ? 'ADMIN_REQUIRED' : 'ADMIN_NOT_INITIALIZED' }, callback);
-  }
-  var lock = LockService.getScriptLock();
-  if (writeActions.indexOf(action) !== -1 && !lock.tryLock(30000)) {
-    return jsonResponse({ ok: false, error: 'LOCK_TIMEOUT' }, callback);
+    recordAudit(identity.email, action, '', 'OK');
+    return { ok: true, email: identity.email };
   }
 
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return { ok: false, error: 'LOCK_TIMEOUT' };
+  var result;
+  var entityId = String(payload.codigo || '');
   try {
     var sheet = ensureCertSheet();
-
     if (action === 'getAll') {
-      return jsonResponse({ ok: true, certificados: getSheetRows(sheet) }, callback);
-    }
-
-    if (action === 'changeAdminPassword') {
-      if (!isAdminPassword(payload.currentPassword)) return jsonResponse({ ok: false, error: 'INVALID_PASSWORD' }, callback);
-      var newPassword = String(payload.newPassword || '');
-      if (newPassword.length < 8) return jsonResponse({ ok: false, error: 'PASSWORD_TOO_SHORT' }, callback);
-      PropertiesService.getScriptProperties().setProperty('COLIBRI_ADMIN_PASSWORD', newPassword);
-      return jsonResponse({ ok: true }, callback);
-    }
-
-    if (action === 'verify') {
-      var query = String(payload.query || '').trim().toUpperCase();
-      var records = getSheetRows(sheet);
-      var found = null;
-      for (var i = 0; i < records.length; i++) {
-        if (String(records[i].codigo || '').trim().toUpperCase() === query || String(records[i].dni || '').trim().toUpperCase() === query) {
-          found = records[i];
-          break;
-        }
-      }
-      if (!found) return jsonResponse({ ok: false, error: 'NOT_FOUND' }, callback);
-      var average = parseAverage(found.promedio);
-      if (average === null) return jsonResponse({ ok: false, error: 'AVERAGE_REQUIRED' }, callback);
-      if (average < 10.5) return jsonResponse({ ok: false, error: 'NOT_APPROVED' }, callback);
-
-      var result = { ok: true, certificado: found };
-      if (!found.driveFileId || !found.driveUrl) {
-        try {
-          var fileInfo = createCertificatePdf(found);
-          updateCertificateFileLinks(sheet, found.codigo, fileInfo);
-          found.driveFileId = fileInfo.id;
-          found.driveUrl = fileInfo.url;
-          result.certificado = found;
-        } catch (pdfError) {
-          result.generacionError = String(pdfError && pdfError.message ? pdfError.message : pdfError);
-        }
-      }
-      return jsonResponse(result, callback);
-    }
-
-    if (action === 'saveCert') {
+      result = { ok: true, certificados: getSheetRows(sheet) };
+    } else if (action === 'saveCert') {
       var record = normalizeRecord(payload);
-      if (!record.dni || !record.estudiante) return jsonResponse({ ok: false, error: 'MISSING_STUDENT' }, callback);
-      if (!record.codigo) record.codigo = generateCode(sheet);
+      if (!record.dni || !record.estudiante || !record.programa) throw new Error('MISSING_STUDENT');
+      var existing = record.codigo ? findCertificateByCode(sheet, record.codigo) : null;
+      if (!existing) {
+        var existingCode = findCodeByDni(sheet, record.dni);
+        existing = existingCode ? findCertificateByCode(sheet, existingCode) : null;
+      }
+      record.codigo = existing ? String(existing.codigo) : generateCode(sheet);
       var saved = upsertRecord(sheet, record);
       SpreadsheetApp.flush();
-      return jsonResponse({ ok: true, insertados: saved.insertados, actualizados: saved.actualizados, certificados: getSheetRows(sheet) }, callback);
-    }
-
-    if (action === 'importBatch') {
+      entityId = record.codigo;
+      result = { ok: true, insertados: saved.insertados, actualizados: saved.actualizados };
+    } else if (action === 'importBatch') {
       var input = Array.isArray(payload.registros) ? payload.registros : [];
-      if (!input.length) return jsonResponse({ ok: false, error: 'EMPTY_IMPORT' }, callback);
+      if (!input.length) throw new Error('EMPTY_IMPORT');
+      if (input.length > 250) throw new Error('IMPORT_TOO_LARGE');
       var inserted = 0;
       var updated = 0;
       for (var n = 0; n < input.length; n++) {
         var imported = normalizeRecord(input[n]);
         if (!imported.dni || !imported.estudiante) continue;
         if (!imported.fecha) imported.fecha = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
-        if (!imported.codigo) imported.codigo = findCodeByDni(sheet, imported.dni) || generateCode(sheet);
+        imported.codigo = findCodeByDni(sheet, imported.dni) || generateCode(sheet);
         var counts = upsertRecord(sheet, imported);
         inserted += counts.insertados;
         updated += counts.actualizados;
       }
       SpreadsheetApp.flush();
-      return jsonResponse({ ok: true, insertados: inserted, actualizados: updated, omitidos: input.length - inserted - updated, certificados: getSheetRows(sheet) }, callback);
-    }
-
-    if (action === 'deleteCert') {
+      entityId = 'batch:' + input.length;
+      result = { ok: true, insertados: inserted, actualizados: updated, omitidos: input.length - inserted - updated };
+    } else if (action === 'deleteCert') {
       var code = String(payload.codigo || '').trim().toUpperCase();
+      if (!code) throw new Error('MISSING_CODE');
       var values = sheet.getDataRange().getValues();
       var codeIndex = headerIndex(sheet, 'codigo');
       for (var row = values.length - 1; row >= 1; row--) {
         if (String(values[row][codeIndex] || '').trim().toUpperCase() === code) sheet.deleteRow(row + 1);
       }
       SpreadsheetApp.flush();
-      return jsonResponse({ ok: true, certificados: getSheetRows(sheet) }, callback);
+      entityId = code;
+      result = { ok: true };
+    } else if (action === 'generatePdf') {
+      var certificate = findCertificateByCode(sheet, entityId);
+      if (!certificate) throw new Error('NOT_FOUND');
+      if (statusForAverage(parseAverage(certificate.promedio)) !== 'APROBADO') throw new Error('NOT_APPROVED');
+      if (!certificate.driveFileId || !certificate.driveUrl) {
+        var fileInfo = createCertificatePdf(certificate);
+        updateCertificateFileLinks(sheet, certificate.codigo, fileInfo);
+        SpreadsheetApp.flush();
+        certificate.driveFileId = fileInfo.id;
+        certificate.driveUrl = fileInfo.url;
+      }
+      result = { ok: true, driveUrl: certificate.driveUrl };
     }
-
-    return jsonResponse({ ok: false, error: 'UNKNOWN_ACTION' }, callback);
   } catch (error) {
-    return jsonResponse({ ok: false, error: String(error && error.message ? error.message : error) }, callback);
+    var code = String(error && error.message ? error.message : error);
+    result = { ok: false, error: /^(MISSING_STUDENT|EMPTY_IMPORT|IMPORT_TOO_LARGE|MISSING_CODE|INVALID_CODE|INVALID_DNI|INVALID_AVERAGE|FIELD_TOO_LONG|INVALID_DATE|NOT_FOUND|NOT_APPROVED)$/.test(code) ? code : 'SERVER_ERROR' };
+    Logger.log('API operation failed: ' + action);
   } finally {
-    if (writeActions.indexOf(action) !== -1) lock.releaseLock();
+    lock.releaseLock();
+  }
+  recordAudit(identity.email, action, entityId, result && result.ok ? 'OK' : 'ERROR');
+  return result || { ok: false, error: 'SERVER_ERROR' };
+}
+
+function verifyGoogleAdmin(credential) {
+  var properties = PropertiesService.getScriptProperties();
+  var clientId = String(properties.getProperty('COLIBRI_GOOGLE_CLIENT_ID') || '').trim();
+  var adminEmails = String(properties.getProperty('COLIBRI_ADMIN_EMAILS') || '').split(',').map(function (email) { return email.trim().toLowerCase(); }).filter(String);
+  if (!clientId || !adminEmails.length) return { ok: false, error: 'OAUTH_NOT_CONFIGURED' };
+  var token = String(credential || '');
+  if (!token || token.length > 10000) return { ok: false, error: 'AUTH_REQUIRED' };
+
+  var cache = CacheService.getScriptCache();
+  var tokenHash = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token, Utilities.Charset.UTF_8)).replace(/=+$/, '');
+  var cacheKey = 'google_claim_' + tokenHash;
+  var claims = null;
+  var cached = cache.get(cacheKey);
+  if (cached) {
+    try { claims = JSON.parse(cached); } catch (cacheError) { claims = null; }
+  }
+  if (!claims) {
+    try {
+      var response = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(token), { muteHttpExceptions: true });
+      if (response.getResponseCode() !== 200) return { ok: false, error: 'AUTH_REQUIRED' };
+      claims = JSON.parse(response.getContentText());
+    } catch (error) {
+      Logger.log('Google credential validation failed.');
+      return { ok: false, error: 'AUTH_REQUIRED' };
+    }
+  }
+
+  var email = String(claims.email || '').trim().toLowerCase();
+  var expiration = Number(claims.exp || 0);
+  var now = Math.floor(Date.now() / 1000);
+  var verified = claims.email_verified === true || String(claims.email_verified).toLowerCase() === 'true';
+  var valid = String(claims.aud || '') === clientId &&
+    ['accounts.google.com', 'https://accounts.google.com'].indexOf(String(claims.iss || '')) !== -1 &&
+    expiration > now && verified && email;
+  if (!valid) return { ok: false, error: 'AUTH_REQUIRED', email: email };
+  if (!cached) cache.put(cacheKey, JSON.stringify(claims), Math.min(3600, Math.max(1, expiration - now)));
+  if (adminEmails.indexOf(email) === -1) return { ok: false, error: 'NOT_ALLOWED', email: email };
+  return { ok: true, email: email };
+}
+
+function verifyPublicCertificate(value) {
+  var code = String(value || '').trim().toUpperCase();
+  if (!/^[A-Z0-9][A-Z0-9-]{4,63}$/.test(code)) return { ok: false, error: 'NOT_FOUND' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return { ok: false, error: 'TEMPORARILY_UNAVAILABLE' };
+  try {
+    var sheet = ensureCertSheet();
+    var certificate = findCertificateByCode(sheet, code);
+    if (!certificate || statusForAverage(parseAverage(certificate.promedio)) !== 'APROBADO') return { ok: false, error: 'NOT_FOUND' };
+    return {
+      ok: true,
+      certificado: {
+        codigo: certificate.codigo,
+        estudiante: maskStudentName(certificate.estudiante),
+        programa: certificate.programa,
+        fecha: certificate.fecha,
+        estado: 'VÁLIDO'
+      }
+    };
+  } catch (error) {
+    Logger.log('Public certificate lookup failed.');
+    return { ok: false, error: 'TEMPORARILY_UNAVAILABLE' };
+  } finally {
+    lock.releaseLock();
   }
 }
 
-function initializeAdminPassword() {
+function maskStudentName(value) {
+  var parts = String(value || '').trim().split(/\s+/).filter(String);
+  if (!parts.length) return '';
+  if (parts.length === 1) return parts[0].charAt(0) + '•••';
+  return parts[0] + ' ' + parts.slice(1).map(function (part) { return part.charAt(0).toUpperCase() + '.'; }).join(' ');
+}
+
+function findCertificateByCode(sheet, code) {
+  if (!code || sheet.getLastRow() < 2) return null;
+  var rows = getSheetRows(sheet);
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i].codigo || '').trim().toUpperCase() === String(code).trim().toUpperCase()) return rows[i];
+  }
+  return null;
+}
+
+function recordAudit(email, action, entityId, outcome) {
+  var lock = LockService.getScriptLock();
+  var acquired = false;
+  try {
+    acquired = lock.tryLock(5000);
+    if (!acquired) return;
+    var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    var sheet = ss.getSheetByName(AUDIT_SHEET_NAME) || ss.insertSheet(AUDIT_SHEET_NAME);
+    ensureHeaders(sheet, AUDIT_HEADERS);
+    var safeEntityId = String(entityId || '').slice(0, 100);
+    sheet.appendRow([
+      Utilities.getUuid(),
+      String(email || '').slice(0, 254),
+      String(action || '').slice(0, 50),
+      action === 'importBatch' ? 'importacion' : action === 'generatePdf' || action.indexOf('Cert') !== -1 ? 'certificado' : 'autenticacion',
+      safeCell(safeEntityId),
+      new Date(),
+      String(outcome || '').slice(0, 40)
+    ]);
+  } catch (error) {
+    Logger.log('Audit write failed.');
+  } finally {
+    if (acquired) lock.releaseLock();
+  }
+}
+
+function postMessageResponse(result, requestId, requestedOrigin) {
   var properties = PropertiesService.getScriptProperties();
-  if (!properties.getProperty('COLIBRI_ADMIN_PASSWORD')) properties.setProperty('COLIBRI_ADMIN_PASSWORD', 'COLIBRI2026');
-  return 'Clave inicial configurada. Cambie la clave desde el panel administrador.';
-}
-
-function adminPasswordConfigured() {
-  return !!PropertiesService.getScriptProperties().getProperty('COLIBRI_ADMIN_PASSWORD');
-}
-
-function isAdminPassword(password) {
-  var saved = PropertiesService.getScriptProperties().getProperty('COLIBRI_ADMIN_PASSWORD');
-  return !!saved && String(password || '') === saved;
+  var allowedOrigins = String(properties.getProperty('COLIBRI_FRONTEND_ORIGINS') || '').split(',').map(function (origin) { return origin.trim().replace(/\/+$/, '').toLowerCase(); }).filter(String);
+  var origin = String(requestedOrigin || '').trim().replace(/\/+$/, '').toLowerCase();
+  var validOrigin = /^https:\/\/[a-z0-9.-]+(?::\d+)?$/.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  if (!validOrigin || allowedOrigins.indexOf(origin) === -1) {
+    return HtmlService.createHtmlOutput('Origen de aplicación no autorizado.');
+  }
+  var message = JSON.stringify({ source: 'colibri-apps-script', requestId: String(requestId || ''), result: result || { ok: false, error: 'SERVER_ERROR' } }).replace(/</g, '\\u003c');
+  var html = '<!doctype html><meta charset="utf-8"><script>window.top.postMessage(' + message + ',' + JSON.stringify(origin) + ');</script>';
+  return HtmlService.createHtmlOutput(html).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function openCertificatesSheet() {
@@ -219,22 +318,35 @@ function getSheetRows(sheet) {
 function normalizeRecord(source) {
   source = source || {};
   var average = parseAverage(source.promedio);
-  if (average === null) average = parseAverage(calculateAverage(source.campos && typeof source.campos === 'object' ? source.campos : {}));
+  var code = cleanField(source.codigo, 64).toUpperCase();
+  var dni = cleanField(source.dni, 32).toUpperCase();
+  var student = cleanField(source.estudiante, 120);
+  var program = cleanField(source.programa || 'Programa de formación', 160);
+  if (code && !/^[A-Z0-9][A-Z0-9-]{4,63}$/.test(code)) throw new Error('INVALID_CODE');
+  if (dni && !/^[A-Z0-9-]{3,32}$/.test(dni)) throw new Error('INVALID_DNI');
+  if (average !== null && (average < 0 || average > 100)) throw new Error('INVALID_AVERAGE');
   var record = {
-    codigo: String(source.codigo || '').trim().toUpperCase(),
-    dni: String(source.dni || '').trim().toUpperCase(),
-    estudiante: String(source.estudiante || '').trim(),
-    programa: String(source.programa || 'Programa de formación').trim(),
-    tipo: String(source.tipo || 'Institucional').trim(),
-    horas: String(source.horas || '').trim(),
-    fecha: String(source.fecha || '').trim(),
+    codigo: code,
+    dni: dni,
+    estudiante: student,
+    programa: program,
+    tipo: cleanField(source.tipo || 'Institucional', 50),
+    horas: cleanField(source.horas || '', 50),
+    fecha: cleanField(source.fecha || '', 30),
     promedio: average === null ? '' : String(Math.round(average * 100) / 100),
     estado: statusForAverage(average),
     driveFileId: String(source.driveFileId || '').trim(),
-    driveUrl: String(source.driveUrl || '').trim(),
-    campos: source.campos && typeof source.campos === 'object' ? source.campos : {}
+    driveUrl: String(source.driveUrl || '').trim()
   };
   return record;
+}
+
+function cleanField(value, maxLength) {
+  var cleaned = String(value === undefined || value === null ? '' : value)
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .trim();
+  if (cleaned.length > maxLength) throw new Error('FIELD_TOO_LONG');
+  return cleaned;
 }
 
 function parseAverage(value) {
@@ -250,19 +362,6 @@ function statusForAverage(average) {
   return Number(average) >= 10.5 ? 'APROBADO' : 'DESAPROBADO';
 }
 
-function calculateAverage(fields) {
-  var grades = [];
-  Object.keys(fields || {}).forEach(function (name) {
-    var key = String(name).toLowerCase();
-    if (!/^(nota|calificacion|calif|grade|score|puntaje|evaluacion|parcial|examen|quiz|taller|actividad|trabajo)(\s|\d|$)/.test(key)) return;
-    if (/promedio|total|maximo|ponderacion|porcentaje|peso/.test(key)) return;
-    var value = parseFloat(String(fields[name]).trim().replace(',', '.'));
-    if (isFinite(value)) grades.push(value);
-  });
-  if (!grades.length) return '';
-  return String(Math.round((grades.reduce(function (sum, value) { return sum + value; }, 0) / grades.length) * 100) / 100);
-}
-
 function findCodeByDni(sheet, dni) {
   var rows = getSheetRows(sheet);
   for (var i = 0; i < rows.length; i++) if (String(rows[i].dni || '').trim().toUpperCase() === dni) return String(rows[i].codigo || '').trim().toUpperCase();
@@ -272,20 +371,24 @@ function findCodeByDni(sheet, dni) {
 function generateCode(sheet) {
   var year = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy');
   var prefix = 'COL-' + year + '-';
-  var max = 0;
+  var codes = {};
   getSheetRows(sheet).forEach(function (row) {
-    var code = String(row.codigo || '').trim().toUpperCase();
-    if (code.indexOf(prefix) === 0) {
-      var sequence = parseInt(code.substring(prefix.length), 10);
-      if (isFinite(sequence)) max = Math.max(max, sequence);
-    }
+    codes[String(row.codigo || '').trim().toUpperCase()] = true;
   });
-  return prefix + String(max + 1).padStart(4, '0');
+  for (var attempt = 0; attempt < 10; attempt++) {
+    var code = prefix + Utilities.getUuid().replace(/-/g, '').substring(0, 16).toUpperCase();
+    if (!codes[code]) return code;
+  }
+  throw new Error('CODE_GENERATION_FAILED');
+}
+
+function removeLegacyAdminPassword() {
+  PropertiesService.getScriptProperties().deleteProperty('COLIBRI_ADMIN_PASSWORD');
+  return 'La propiedad de contraseña administrativa antigua fue eliminada.';
 }
 
 function upsertRecord(sheet, record) {
-  var extraHeaders = Object.keys(record.campos || {}).map(function (header) { return String(header || '').trim(); }).filter(function (header) { return header; });
-  var headers = ensureHeaders(sheet, HEADERS.concat(extraHeaders));
+  var headers = ensureHeaders(sheet, HEADERS);
   var codeColumn = headers.indexOf('codigo');
   var dniColumn = headers.indexOf('dni');
   var data = sheet.getLastRow() > 1 ? sheet.getRange(2, 1, sheet.getLastRow() - 1, headers.length).getValues() : [];
@@ -302,23 +405,29 @@ function upsertRecord(sheet, record) {
   var rowValues = previous.slice();
   while (rowValues.length < headers.length) rowValues.push('');
   var oldCert = {
+    dni: String(previous[headers.indexOf('dni')] || ''),
     estudiante: String(previous[headers.indexOf('estudiante')] || ''),
     programa: String(previous[headers.indexOf('programa')] || ''),
+    tipo: String(previous[headers.indexOf('tipo')] || ''),
     horas: String(previous[headers.indexOf('horas')] || ''),
     fecha: String(previous[headers.indexOf('fecha')] || ''),
     promedio: String(previous[headers.indexOf('promedio')] || '')
   };
   record.codigo = record.codigo || String(previous[codeColumn] || '').trim().toUpperCase() || generateCode(sheet);
-  var changed = !updated || oldCert.estudiante !== record.estudiante || oldCert.programa !== record.programa || oldCert.horas !== record.horas || oldCert.fecha !== record.fecha || oldCert.promedio !== record.promedio;
+  var changed = !updated || oldCert.dni !== record.dni || oldCert.estudiante !== record.estudiante ||
+    oldCert.programa !== record.programa || oldCert.tipo !== record.tipo ||
+    oldCert.horas !== record.horas || oldCert.fecha !== record.fecha || oldCert.promedio !== record.promedio;
   if (changed) {
     rowValues[headers.indexOf('driveFileId')] = '';
     rowValues[headers.indexOf('driveUrl')] = '';
   }
   var standard = ['codigo','dni','estudiante','programa','tipo','horas','fecha','promedio','estado','driveFileId','driveUrl'];
-  standard.forEach(function (key) { rowValues[headers.indexOf(key)] = safeCell(record[key]); });
-  Object.keys(record.campos || {}).forEach(function (key) {
-    var index = headers.indexOf(String(key).trim());
-    if (index >= 0 && standard.indexOf(String(key).trim()) === -1) rowValues[index] = safeCell(record.campos[key]);
+  standard.forEach(function (key) {
+    if (key === 'driveFileId' || key === 'driveUrl') {
+      if (!updated || changed) rowValues[headers.indexOf(key)] = '';
+      return;
+    }
+    rowValues[headers.indexOf(key)] = safeCell(record[key]);
   });
   if (updated) sheet.getRange(foundRow, 1, 1, headers.length).setValues([rowValues]);
   else sheet.appendRow(rowValues);
@@ -410,10 +519,4 @@ function formatCertificateDate(value) {
   if (localDate) return ('0' + localDate[1]).slice(-2) + '/' + ('0' + localDate[2]).slice(-2) + '/' + localDate[3];
   var date = new Date(text);
   return isNaN(date) ? text : Utilities.formatDate(date, Session.getScriptTimeZone(), 'dd/MM/yyyy');
-}
-
-function jsonResponse(data, callback) {
-  var json = JSON.stringify(data);
-  if (callback) return ContentService.createTextOutput(callback + '(' + json + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
-  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }

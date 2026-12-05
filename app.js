@@ -1,11 +1,10 @@
-const DEFAULT_PASSWORD = 'COLIBRI2026';
 const DEFAULT_LOGO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff"/><path d="M18 33c8-13 19-16 31-11-8 2-13 7-16 15-5 1-10-1-15-4Z" fill="#3FA622"/><path d="M33 36c-8-7-11-14-8-22 8 5 12 12 12 20Z" fill="#0B224B"/><path d="M47 23l13-8-10 13Z" fill="#F59E0B"/><circle cx="39" cy="27" r="2" fill="#fff"/><path d="M25 36c-3 8-1 13 5 17-9 0-15-4-18-11Z" fill="#84cc16"/></svg>');
-const KEYS = { certs:'colibri_certs', password:'colibri_admin_password', scriptUrl:'colibri_script_url', companyName:'colibri_company_name', companyLogo:'colibri_company_logo' };
+const KEYS = { scriptUrl:'colibri_script_url', companyName:'colibri_company_name', companyLogo:'colibri_company_logo' };
 const SCREEN_IDS = { inicio:'inicio', empresa:'empresa', clases:'clases', certificados:'certificados', admin:'admin-screen' };
 
-let certificates = loadCerts();
+let certificates = [];
 let isAdmin = false;
-let adminPassword = '';
+let adminCredential = '';
 let workbook = null;
 let pendingImports = [];
 let gradeSelections = {};
@@ -39,13 +38,6 @@ function screenFromLocation() {
   return Object.prototype.hasOwnProperty.call(SCREEN_IDS,route)?route:'inicio';
 }
 
-function loadCerts() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEYS.certs));
-    return Array.isArray(saved) ? saved : [];
-  } catch (_) { return []; }
-}
-function saveCerts() { localStorage.setItem(KEYS.certs, JSON.stringify(certificates)); }
 function escapeHtml(value) { const div=document.createElement('div'); div.textContent=String(value ?? ''); return div.innerHTML; }
 function escapeAttr(value) { return escapeHtml(value).replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function normalizeCert(cert) {
@@ -58,7 +50,15 @@ function normalizeCert(cert) {
     driveUrl:String(cert.driveUrl||'').trim(), driveFileId:String(cert.driveFileId||'').trim()
   };
 }
-function getScriptUrl() { return (localStorage.getItem(KEYS.scriptUrl)||'').trim(); }
+function getScriptUrl() {
+  const saved=(localStorage.getItem(KEYS.scriptUrl)||window.COLIBRI_CONFIG?.appsScriptUrl||'').trim();
+  if(!saved) return '';
+  try {
+    const url=new URL(saved);
+    if(url.origin!=='https://script.google.com'||!/^\/macros\/s\/[A-Za-z0-9_-]+\/exec\/?$/.test(url.pathname)) return '';
+    return url.href;
+  } catch (_) { return ''; }
+}
 function localDate() {
   const date=new Date();
   return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
@@ -87,50 +87,74 @@ function readLogoFile(file) {
   });
 }
 
-function jsonp(url, action, payload={}) {
-  return new Promise((resolve,reject) => {
-    const callback='__colibri_'+Date.now()+'_'+Math.floor(Math.random()*100000);
-    const script=document.createElement('script');
-    const timer=setTimeout(()=>finish(new Error('La conexión tardó demasiado')),20000);
-    function finish(error,data) { clearTimeout(timer); delete window[callback]; if(script.parentNode) script.remove(); error ? reject(error) : resolve(data); }
-    window[callback]=data=>finish(null,data);
-    script.onerror=()=>finish(new Error('Error de conexión con Google Apps Script'));
-    const params=new URLSearchParams({action,payload:JSON.stringify(payload),callback});
-    script.src=url+(url.includes('?')?'&':'?')+params.toString();
-    document.head.appendChild(script);
+function postMessageRequest(url,action,payload={}) {
+  return new Promise((resolve,reject)=>{
+    const requestId='colibri_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+    const frame=document.createElement('iframe');
+    const form=document.createElement('form');
+    const timeout=setTimeout(()=>finish(new Error('La solicitud a Google Apps Script agotó el tiempo de espera.')),25000);
+    frame.name=requestId;
+    frame.hidden=true;
+    form.method='POST';
+    form.action=url;
+    form.target=frame.name;
+    form.hidden=true;
+    const fields={action,payload:JSON.stringify(payload),requestId,frontendOrigin:window.location.origin};
+    Object.keys(fields).forEach(name=>{
+      const input=document.createElement('input');
+      input.type='hidden'; input.name=name; input.value=fields[name]; form.appendChild(input);
+    });
+    function finish(error,data) {
+      clearTimeout(timeout);
+      window.removeEventListener('message',onMessage);
+      frame.remove(); form.remove();
+      if(error) reject(error); else resolve(data);
+    }
+    function onMessage(event) {
+      if(event.source!==frame.contentWindow||!event.data||event.data.requestId!==requestId||event.data.source!=='colibri-apps-script') return;
+      finish(null,event.data.result);
+    }
+    window.addEventListener('message',onMessage);
+    document.body.appendChild(frame);
+    document.body.appendChild(form);
+    try { form.submit(); } catch(error) { finish(error); }
   });
 }
 async function api(action,payload={}) {
   const url=getScriptUrl();
   if(!url) return {ok:false,error:'NO_URL'};
   const requestPayload={...payload};
-  if(isAdmin&&action!=='verify'&&!requestPayload.adminPassword) requestPayload.adminPassword=adminPassword;
+  if(action!=='verify'&&action!=='adminAuth') {
+    if(!adminCredential) return {ok:false,error:'AUTH_REQUIRED'};
+    requestPayload.googleCredential=adminCredential;
+  }
   try {
-    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...requestPayload})});
-    if(res.ok) {
-      const raw=await res.text();
-      if(!raw.trim().startsWith('<')) { const data=JSON.parse(raw); if(data&&(data.ok||data.error)) return data; }
+    const result=await postMessageRequest(url,action,requestPayload);
+    if(result&&result.error==='AUTH_REQUIRED'&&action!=='adminAuth') {
+      isAdmin=false; adminCredential=''; navigateTo('inicio'); openModal('login-modal'); prepareGoogleSignIn();
+      setLoginFeedback('La sesión de Google caducó. Vuelve a ingresar.');
     }
-  } catch (_) {}
-  try {
-    const params=new URLSearchParams({action,payload:JSON.stringify(requestPayload)});
-    const res=await fetch(url+'?'+params.toString());
-    if(res.ok) { const data=await res.json(); if(data&&(data.ok||data.error)) return data; }
-  } catch (_) {}
-  try { return await jsonp(url,action,requestPayload); }
+    return result;
+  }
   catch(error) { return {ok:false,error:error.message||'CONNECTION_ERROR'}; }
 }
 
 async function verify(query) {
   const clean=String(query||'').trim().toUpperCase();
   if(!clean) return {ok:false,error:'EMPTY'};
-  if(getScriptUrl()) {
-    const remote=await api('verify',{query:clean});
-    if(remote.ok&&remote.certificado) return {ok:true,certificado:normalizeCert(remote.certificado),generacionError:remote.generacionError||''};
-    return {ok:false,error:remote.error||'CONNECTION_ERROR'};
+  if(!/^[A-Z0-9][A-Z0-9-]{4,63}$/.test(clean)) return {ok:false,error:'NOT_FOUND'};
+  const remote=await api('verify',{query:clean});
+  if(remote.ok&&remote.certificado) {
+    const certificate=remote.certificado;
+    return {ok:true,certificado:{
+      codigo:String(certificate.codigo||''),
+      estudiante:String(certificate.estudiante||''),
+      programa:String(certificate.programa||''),
+      fecha:String(certificate.fecha||''),
+      estado:String(certificate.estado||'')
+    }};
   }
-  const found=certificates.find(c=>String(c.codigo).toUpperCase()===clean||String(c.dni).toUpperCase()===clean);
-  return found?{ok:true,certificado:normalizeCert(found)}:{ok:false,error:'NOT_FOUND'};
+  return {ok:false,error:remote.error||'CONNECTION_ERROR'};
 }
 function showVerifyFeedback(type,message) {
   const box=document.getElementById('verify-feedback');
@@ -142,16 +166,13 @@ function renderCertificate(cert) {
   document.getElementById('certificate-result').classList.remove('hidden');
   document.getElementById('dip-estudiante').textContent=cert.estudiante;
   document.getElementById('dip-programa').textContent=cert.programa;
-  document.getElementById('dip-tipo').textContent=cert.tipo;
-  document.getElementById('dip-horas').textContent=cert.horas;
+  document.getElementById('dip-tipo').textContent=cert.tipo||'Certificado verificado';
+  document.getElementById('dip-horas').textContent=cert.horas||'';
   document.getElementById('dip-fecha').textContent=formatDate(cert.fecha);
   document.getElementById('dip-codigo').textContent=cert.codigo;
   const average=document.getElementById('dip-promedio');
   average.textContent=cert.promedio?`Promedio: ${cert.promedio}`:'';
   average.classList.toggle('hidden',!cert.promedio);
-  const driveLink=document.getElementById('open-drive-certificate');
-  if(cert.driveUrl) { driveLink.href=cert.driveUrl; driveLink.classList.remove('hidden'); }
-  else { driveLink.removeAttribute('href'); driveLink.classList.add('hidden'); }
   const qr=document.getElementById('certificate-qr'); qr.innerHTML='';
   if(window.QRCode) {
     const url=new URL(window.location.href); url.search=''; url.searchParams.set('cert',cert.codigo); url.hash='#certificados';
@@ -173,7 +194,7 @@ async function handleVerify(raw) {
   document.getElementById('certificate-result').classList.add('hidden');
   const result=await verify(clean);
   if(result.ok) {
-    showVerifyFeedback('success',result.generacionError?'Certificado válido. No se pudo guardar una copia en Drive; contacte al administrador.':'Certificado válido.');
+    showVerifyFeedback('success','Certificado válido.');
     renderCertificate(result.certificado);
   } else if(result.error==='NOT_APPROVED') {
     showVerifyFeedback('error','Registro encontrado, pero el promedio es inferior a 10,5. No se emitirá un certificado.');
@@ -181,13 +202,75 @@ async function handleVerify(raw) {
     showVerifyFeedback('error','Registro encontrado, pero todavía no tiene un promedio válido para emitir el certificado.');
   } else if(result.error==='CONNECTION_ERROR'||result.error==='NO_URL') {
     showVerifyFeedback('error','No fue posible consultar Google Sheets. Intente más tarde o contacte al administrador.');
-  } else {
-    showVerifyFeedback('error',clean?'No se encontró un certificado registrado con ese código o DNI.':'Ingrese un código de certificado o DNI.');
+  }   else {
+    showVerifyFeedback('error',clean?'No se encontró un certificado aprobado con ese código.':'Ingrese el código del certificado.');
   }
 }
 
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function setLoginFeedback(message,success=false) {
+  const feedback=document.getElementById('login-feedback');
+  feedback.textContent=message;
+  feedback.className='mt-3 rounded-lg px-3 py-2 text-sm '+(success?'bg-green-50 text-green-700':'bg-red-50 text-red-700');
+}
+function loadGoogleIdentity() {
+  if(window.google&&window.google.accounts&&window.google.accounts.id) return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const existing=document.querySelector('script[data-google-identity]');
+    const script=existing||document.createElement('script');
+    const onLoad=()=>resolve();
+    const onError=()=>reject(new Error('No se pudo cargar el inicio de sesión de Google.'));
+    script.addEventListener('load',onLoad,{once:true});
+    script.addEventListener('error',onError,{once:true});
+    if(!existing) {
+      script.src='https://accounts.google.com/gsi/client';
+      script.async=true;
+      script.defer=true;
+      script.dataset.googleIdentity='true';
+      document.head.appendChild(script);
+    }
+  });
+}
+async function prepareGoogleSignIn() {
+  const clientId=window.COLIBRI_CONFIG&&window.COLIBRI_CONFIG.googleClientId;
+  if(!clientId) {
+    setLoginFeedback('Falta configurar el ID de cliente OAuth en app.config.js.');
+    return;
+  }
+  const container=document.getElementById('google-signin-button');
+  container.replaceChildren();
+  setLoginFeedback('Cargando acceso seguro de Google…',true);
+  try {
+    await loadGoogleIdentity();
+    window.google.accounts.id.initialize({client_id:clientId,callback:handleGoogleCredential,auto_select:false});
+    window.google.accounts.id.renderButton(container,{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'rectangular',width:Math.min(container.clientWidth||300,360)});
+    document.getElementById('login-feedback').classList.add('hidden');
+  } catch(error) {
+    setLoginFeedback(error.message||'No se pudo iniciar el acceso con Google.');
+  }
+}
+async function handleGoogleCredential(response) {
+  const credential=response&&response.credential;
+  if(!credential) { setLoginFeedback('Google no entregó una credencial válida. Inténtalo nuevamente.'); return; }
+  if(!getScriptUrl()) { setLoginFeedback('Configura primero la URL de Google Apps Script en la página.'); return; }
+  setLoginFeedback('Verificando permisos…',true);
+  const result=await api('adminAuth',{googleCredential:credential});
+  if(!result.ok) {
+    const message=result.error==='NOT_ALLOWED'?'Esta cuenta Google no está autorizada como administradora.':
+      result.error==='OAUTH_NOT_CONFIGURED'?'El acceso Google aún no está configurado en Apps Script.':
+      'No se pudo validar la cuenta. Comprueba la conexión e inténtalo nuevamente.';
+    setLoginFeedback(message);
+    return;
+  }
+  adminCredential=credential;
+  isAdmin=true;
+  closeModal('login-modal');
+  navigateTo('admin');
+  const refresh=await refreshCertificates();
+  if(!refresh.ok) showSyncFeedback('Acceso autorizado, pero no se pudo cargar Google Sheets. Revise la URL y la configuración.',false);
+  renderTable();
+}
 function switchTab(name) {
   document.querySelectorAll('.admin-tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.tab===name));
   document.querySelectorAll('.admin-tab-panel').forEach(panel=>panel.classList.add('hidden'));
@@ -207,7 +290,6 @@ function showSyncFeedback(message,success=true) {
 }
 async function saveCertificate(event) {
   event.preventDefault();
-  const original=document.getElementById('cert-editing-code').value.toUpperCase();
   const cert=normalizeCert({
     codigo:document.getElementById('cert-code').value,dni:document.getElementById('cert-dni').value,
     estudiante:document.getElementById('cert-student').value,programa:document.getElementById('cert-program').value,
@@ -215,30 +297,24 @@ async function saveCertificate(event) {
     promedio:document.getElementById('cert-average').value,fecha:document.getElementById('cert-date').value
   });
   cert.estado=statusForAverage(cert.promedio);
-  if(!cert.codigo||!cert.dni||!cert.estudiante||!cert.programa) return;
+  if(!cert.dni||!cert.estudiante||!cert.programa) return;
   const button=document.getElementById('save-certificate');
   button.disabled=true;
   try {
-    if(getScriptUrl()) {
-      const response=await api('saveCert',cert);
-      if(!response.ok) { showSyncFeedback('No se pudo guardar en Google Sheets. Revise la conexión antes de continuar.',false); return; }
-      if(Array.isArray(response.certificados)) certificates=response.certificados.map(normalizeCert);
-      else await refreshCertificates();
-    } else {
-      if(original&&original!==cert.codigo) certificates=certificates.filter(c=>c.codigo!==original);
-      const index=certificates.findIndex(c=>c.codigo===cert.codigo);
-      if(index>=0) certificates[index]=cert; else certificates.unshift(cert);
-    }
-    saveCerts(); resetForm(); switchTab('tabla');
+    if(!getScriptUrl()) { showSyncFeedback('Configure Google Apps Script antes de guardar registros oficiales.',false); return; }
+    const response=await api('saveCert',cert);
+    if(!response.ok) { showSyncFeedback('No se pudo guardar en Google Sheets. Revise la conexión antes de continuar.',false); return; }
+    const refresh=await refreshCertificates();
+    if(!refresh.ok) { showSyncFeedback('El registro se guardó, pero no se pudo actualizar la tabla.',false); return; }
+    resetForm(); switchTab('tabla');
   } finally { button.disabled=false; }
 }
 async function deleteCertificate(code) {
   if(!confirm('¿Eliminar el certificado '+code+'?')) return;
-  if(getScriptUrl()) {
-    const response=await api('deleteCert',{codigo:code});
-    if(!response.ok) { showSyncFeedback('No se pudo eliminar el registro de Google Sheets.',false); return; }
-  }
-  certificates=certificates.filter(c=>c.codigo!==code); saveCerts(); renderTable();
+  if(!getScriptUrl()) { showSyncFeedback('Configure Google Apps Script antes de eliminar registros oficiales.',false); return; }
+  const response=await api('deleteCert',{codigo:code});
+  if(!response.ok) { showSyncFeedback('No se pudo eliminar el registro de Google Sheets.',false); return; }
+  await refreshCertificates(); renderTable();
 }
 function editCertificate(code) {
   const cert=certificates.find(c=>c.codigo===code); if(!cert) return;
@@ -258,23 +334,33 @@ function renderTable(filter='') {
   const rows=certificates.filter(c=>[c.codigo,c.dni,c.estudiante,c.programa,c.tipo,c.promedio].join(' ').toUpperCase().includes(term));
   document.getElementById('certificate-table-body').innerHTML=rows.map(c=>{
     const status=c.estado||statusForAverage(c.promedio);
-    return `<tr><td><strong>${escapeHtml(c.codigo)}</strong></td><td>${escapeHtml(c.estudiante)}</td><td>${escapeHtml(c.dni)}</td><td>${escapeHtml(c.programa)}</td><td>${escapeHtml(c.promedio||'—')}</td><td><span class="status-pill status-${status.toLowerCase()}">${escapeHtml(status)}</span></td><td><button class="table-action" data-view="${escapeAttr(c.codigo)}">Ver</button><button class="table-action" data-edit="${escapeAttr(c.codigo)}">Editar</button><button class="table-action danger" data-delete="${escapeAttr(c.codigo)}">Eliminar</button></td></tr>`;
+    const pdfAction=c.driveUrl&&/^https:\/\/drive\.google\.com\//i.test(c.driveUrl)
+      ? `<a class="table-action" href="${escapeAttr(c.driveUrl)}" target="_blank" rel="noopener">PDF</a>`
+      : `<button class="table-action" data-pdf="${escapeAttr(c.codigo)}">Generar PDF</button>`;
+    return `<tr><td><strong>${escapeHtml(c.codigo)}</strong></td><td>${escapeHtml(c.estudiante)}</td><td>${escapeHtml(c.dni)}</td><td>${escapeHtml(c.programa)}</td><td>${escapeHtml(c.promedio||'—')}</td><td><span class="status-pill status-${status.toLowerCase()}">${escapeHtml(status)}</span></td><td><button class="table-action" data-view="${escapeAttr(c.codigo)}">Ver</button><button class="table-action" data-edit="${escapeAttr(c.codigo)}">Editar</button>${pdfAction}<button class="table-action danger" data-delete="${escapeAttr(c.codigo)}">Eliminar</button></td></tr>`;
   }).join('')||'<tr><td colspan="7" class="py-8 text-center text-slate-500">No hay certificados registrados.</td></tr>';
 }
 async function refreshCertificates() {
   if(!getScriptUrl()) return {ok:false,error:'NO_URL'};
   const response=await api('getAll');
   if(response.ok&&Array.isArray(response.certificados)) {
-    certificates=response.certificados.map(normalizeCert); saveCerts();
+    certificates=response.certificados.map(normalizeCert);
     if(isAdmin) renderTable(document.getElementById('certificate-search').value);
   }
   return response;
+}
+async function generateCertificatePdf(code) {
+  const response=await api('generatePdf',{codigo:code});
+  if(!response.ok) { showSyncFeedback('No se pudo generar el PDF. Verifique permisos de Drive.',false); return; }
+  await refreshCertificates();
+  showSyncFeedback('PDF generado y guardado con acceso restringido a la carpeta institucional.',true);
 }
 async function syncFromSheet() {
   const url=document.getElementById('script-url').value.trim();
   const feedback=document.getElementById('sync-feedback');
   if(!url) { showSyncFeedback('Ingrese la URL de implementación de Google Apps Script.',false); return; }
   localStorage.setItem(KEYS.scriptUrl,url);
+  if(!getScriptUrl()) { showSyncFeedback('Use la URL HTTPS de una implementación de Google Apps Script que termine en /exec.',false); return; }
   feedback.textContent='Sincronizando...'; feedback.className='mt-3 block text-sm text-slate-600';
   const result=await refreshCertificates();
   if(result.ok) {
@@ -344,13 +430,11 @@ function extractRecords(sheetName) {
       const grades=gradeColumns.map(header=>parseNumber(row[header])).filter(value=>value!==null);
       if(grades.length) promedio=(grades.reduce((sum,value)=>sum+value,0)/grades.length).toFixed(2).replace(/\.00$/,'');
     }
-    const fields={};
-    headers.forEach(header=>{ if(header&&String(row[header]??'').trim()!=='') fields[String(header).trim()]=String(row[header]).trim(); });
     return {
       dni,estudiante,programa:String(mapped.programa?row[mapped.programa]||'':'').trim()||'Programa de formación',
       tipo:String(mapped.tipo?row[mapped.tipo]||'':'').trim()||'Institucional',
       horas:String(mapped.horas?row[mapped.horas]||'':'').trim(),fecha:String(mapped.fecha?row[mapped.fecha]||'':'').trim()||localDate(),
-      promedio,campos:fields
+      promedio
     };
   }).filter(Boolean);
   const averageDescription=mapped.promedio?'Se usará el promedio incluido en la hoja.':gradeColumns.length?`Promedio simple de ${gradeColumns.length} columna(s) de notas: ${gradeColumns.join(', ')}.`:'No se encontró promedio ni columnas de notas; el promedio quedará vacío.';
@@ -433,6 +517,8 @@ async function loadWorkbook(file) {
 }
 
 window.addEventListener('DOMContentLoaded',()=>{
+  localStorage.removeItem('colibri_admin_password');
+  localStorage.removeItem('colibri_dev_admin_pass_v1');
   applyBrand();
   navigateTo(screenFromLocation(),{history:false});
   window.addEventListener('popstate',()=>navigateTo(screenFromLocation(),{history:false}));
@@ -448,28 +534,14 @@ window.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('cert-date').value=localDate();
   document.getElementById('script-url').value=getScriptUrl();
   document.getElementById('verify-form').addEventListener('submit',e=>{e.preventDefault();handleVerify(document.getElementById('verify-input').value);});
-  document.getElementById('admin-access').addEventListener('click',()=>isAdmin?navigateTo('admin'):openModal('login-modal'));
+  document.getElementById('admin-access').addEventListener('click',()=>{
+    if(isAdmin) navigateTo('admin');
+    else { openModal('login-modal'); prepareGoogleSignIn(); }
+  });
   document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>closeModal(btn.dataset.close)));
   document.querySelectorAll('.modal').forEach(modal=>modal.addEventListener('click',e=>{if(e.target===modal) closeModal(modal.id);}));
-  document.getElementById('login-form').addEventListener('submit',async e=>{
-    e.preventDefault(); const pass=document.getElementById('admin-password').value;
-    const saved=localStorage.getItem(KEYS.password)||DEFAULT_PASSWORD;
-    let authenticated=pass===saved;
-    let authError='';
-    if(getScriptUrl()) {
-      const result=await api('adminAuth',{adminPassword:pass});
-      authenticated=!!result.ok;
-      authError=result.error||'';
-    }
-    if(authenticated) {
-      adminPassword=pass;
-      isAdmin=true; closeModal('login-modal'); navigateTo('admin');
-      if(getScriptUrl()) { const result=await refreshCertificates(); if(!result.ok) showSyncFeedback('No se pudo cargar Google Sheets. Revise la conexión.',false); }
-      renderTable();
-    } else { const fb=document.getElementById('login-feedback'); fb.textContent=authError==='ADMIN_NOT_INITIALIZED'?'Inicialice la clave desde el editor de Apps Script.':'Contraseña incorrecta o sin conexión con Apps Script.'; fb.classList.remove('hidden'); }
-  });
   document.getElementById('admin-exit').addEventListener('click',()=>{
-    isAdmin=false; adminPassword=''; navigateTo('inicio');
+    isAdmin=false; adminCredential=''; navigateTo('inicio');
   });
   document.querySelectorAll('.admin-tab').forEach(tab=>tab.addEventListener('click',()=>switchTab(tab.dataset.tab)));
   document.getElementById('certificate-form').addEventListener('submit',saveCertificate);
@@ -479,6 +551,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     const btn=e.target.closest('button'); if(!btn) return;
     if(btn.dataset.view) { navigateTo('certificados'); handleVerify(btn.dataset.view); }
     if(btn.dataset.edit) editCertificate(btn.dataset.edit);
+    if(btn.dataset.pdf) generateCertificatePdf(btn.dataset.pdf);
     if(btn.dataset.delete) deleteCertificate(btn.dataset.delete);
   });
   document.getElementById('save-script-url').addEventListener('click',syncFromSheet);
@@ -491,19 +564,6 @@ window.addEventListener('DOMContentLoaded',()=>{
     renderImportPreview();
   });
   document.getElementById('import-excel-button').addEventListener('click',importExcelRecords);
-  document.getElementById('password-form').addEventListener('submit',e=>{
-    e.preventDefault(); const one=document.getElementById('new-password').value,two=document.getElementById('confirm-password').value,fb=document.getElementById('password-feedback');
-    if(one!==two) { fb.textContent='Las contraseñas no coinciden.'; fb.className='mt-3 block text-sm text-red-700'; return; }
-    if(one.length<8) { fb.textContent='La contraseña debe tener al menos 8 caracteres.'; fb.className='mt-3 block text-sm text-red-700'; return; }
-    if(getScriptUrl()) {
-      api('changeAdminPassword',{currentPassword:adminPassword,newPassword:one}).then(response=>{
-        if(!response.ok) { fb.textContent='No se pudo actualizar la clave en Apps Script.'; fb.className='mt-3 block text-sm text-red-700'; return; }
-        adminPassword=one; e.target.reset(); fb.textContent='Contraseña actualizada en Google Apps Script.'; fb.className='mt-3 block text-sm text-green-700';
-      });
-    } else {
-      localStorage.setItem(KEYS.password,one); e.target.reset(); fb.textContent='Contraseña actualizada en este navegador.'; fb.className='mt-3 block text-sm text-green-700';
-    }
-  });
   document.getElementById('company-logo-input').addEventListener('change',async e=>{
     const file=e.target.files[0]; if(!file) return;
     if(!file.type.startsWith('image/')) { setBrandFeedback('Seleccione un archivo de imagen válido.',false); e.target.value=''; return; }

@@ -186,6 +186,6 @@ table tbody tr:hover { background:#f8fafc; }
   body * { visibility:hidden!important; }
   #certificate-result,#certificate-result * { visibility:visible!important; }
   #certificate-result { position:absolute; left:0; top:0; display:block!important; width:100%; margin:0; }
-  #print-certificate,#open-drive-certificate { display:none!important; }
+  #print-certificate { display:none!important; }
   .diploma-frame { box-shadow:none; }
 }
