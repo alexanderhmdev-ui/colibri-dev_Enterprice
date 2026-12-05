@@ -33,7 +33,7 @@ function navigateTo(screen, options={}) {
   const menuButton=document.getElementById('mobile-menu-button');
   if(menuButton) menuButton.setAttribute('aria-expanded','false');
   if(options.history!==false) window.history.pushState({screen},'',`#${screen}`);
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,behavior:screen==='admin'?'instant':'smooth'});
   return true;
 }
 function screenFromLocation() {
