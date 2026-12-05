@@ -5,6 +5,7 @@ var HEADERS = ['codigo', 'dni', 'estudiante', 'programa', 'tipo', 'horas', 'fech
 var AUDIT_SHEET_NAME = 'Auditoria';
 var AUDIT_HEADERS = ['eventoId', 'usuarioId', 'accion', 'entidad', 'entidadId', 'fecha', 'resultado'];
 var ADMIN_SESSION_TTL_SECONDS = 21600;
+var DEFAULT_FRONTEND_ORIGINS = ['https://alexanderhmdev-ui.github.io'];
 
 function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'POST_REQUIRED' }))
@@ -245,7 +246,8 @@ function recordAudit(email, action, entityId, outcome) {
 
 function postMessageResponse(result, requestId, requestedOrigin) {
   var properties = PropertiesService.getScriptProperties();
-  var allowedOrigins = String(properties.getProperty('COLIBRI_FRONTEND_ORIGINS') || '').split(',').map(function (origin) { return origin.trim().replace(/\/+$/, '').toLowerCase(); }).filter(String);
+  var configuredOrigins = String(properties.getProperty('COLIBRI_FRONTEND_ORIGINS') || '').split(',').filter(String);
+  var allowedOrigins = DEFAULT_FRONTEND_ORIGINS.concat(configuredOrigins).map(function (origin) { return origin.trim().replace(/\/+$/, '').toLowerCase(); }).filter(String);
   var origin = String(requestedOrigin || '').trim().replace(/\/+$/, '').toLowerCase();
   var validOrigin = /^https:\/\/[a-z0-9.-]+(?::\d+)?$/.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
   if (!validOrigin || allowedOrigins.indexOf(origin) === -1) {
