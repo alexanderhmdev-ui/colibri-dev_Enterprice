@@ -1,3 +1,6 @@
+@import "tailwindcss";
+@config "./tailwind.config.js";
+
 :root {
   --navy: #0B224B;
   --navy-deep: #071936;

@@ -4,6 +4,9 @@
   "description": "",
   "main": "app.config.js",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -18,8 +21,9 @@
     "url": "https://github.com/alexanderhmdev-ui/colibri-dev_Enterprice/issues"
   },
   "homepage": "https://github.com/alexanderhmdev-ui/colibri-dev_Enterprice#readme",
-  "dependencies": {
+  "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1"
   }
 }
