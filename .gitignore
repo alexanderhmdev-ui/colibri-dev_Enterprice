@@ -1,0 +1,23 @@
+# Dependencies and local build output
+node_modules/
+dist/
+build/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Private credentials and signing keys
+*credentials*.json
+*service-account*.json
+*client-secret*.json
+*.pem
+*.key
+secrets/
+
+# Editor and operating system files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,25 @@
+{
+  "name": "colibri.dev",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.config.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alexanderhmdev-ui/colibri-dev_Enterprice.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/alexanderhmdev-ui/colibri-dev_Enterprice/issues"
+  },
+  "homepage": "https://github.com/alexanderhmdev-ui/colibri-dev_Enterprice#readme",
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}
