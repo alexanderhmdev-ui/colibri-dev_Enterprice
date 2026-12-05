@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Colibrí Dev. | Tecnología y formación</title>
   <link rel="stylesheet" href="./styles.css">
-  <script src="./app.config.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -24,6 +23,7 @@
         <a class="screen-link" href="#empresa" data-screen-nav="empresa">Empresa</a>
         <a class="screen-link" href="#clases" data-screen-nav="clases">Clases</a>
         <a class="screen-link" href="#certificados" data-screen-nav="certificados">Certificados</a>
+        <a class="screen-link" href="#terminos" data-screen-nav="terminos">Términos</a>
       </nav>
       <div class="flex items-center gap-2">
         <button id="admin-access" class="rounded-lg border border-white/30 px-3 py-2 text-sm font-bold transition hover:border-leaf hover:bg-leaf sm:px-4">Panel Admin</button>
@@ -31,7 +31,7 @@
       </div>
     </div>
     <nav id="mobile-navigation" class="mobile-navigation hidden md:hidden" aria-label="Navegación móvil">
-      <a href="#inicio" data-screen-nav="inicio">Inicio</a><a href="#empresa" data-screen-nav="empresa">Empresa</a><a href="#clases" data-screen-nav="clases">Clases</a><a href="#certificados" data-screen-nav="certificados">Certificados</a>
+      <a href="#inicio" data-screen-nav="inicio">Inicio</a><a href="#empresa" data-screen-nav="empresa">Empresa</a><a href="#clases" data-screen-nav="clases">Clases</a><a href="#certificados" data-screen-nav="certificados">Certificados</a><a href="#terminos" data-screen-nav="terminos">Términos</a>
     </nav>
   </header>
 
@@ -55,6 +55,15 @@
           <div class="hero-caption"><span class="caption-dot"></span><div><strong>Del código a la idea</strong><small>Formación práctica en desarrollo Android</small></div></div>
           <div class="hero-floating-card motion-safe:animate-slow-drift"><span class="text-xs uppercase tracking-wider text-slate-500">Tu siguiente proyecto</span><strong class="mt-1 block text-lg text-navy">Una app hecha por ti</strong><span class="mt-2 flex items-center gap-2 text-xs font-bold text-leaf"><span class="caption-dot"></span>Aprendizaje práctico</span></div>
         </div>
+      </div>
+      <div class="home-details mx-auto max-w-7xl px-4 pb-14 sm:px-6">
+        <div class="home-details-heading"><div><p class="eyebrow text-green-300">Una ruta práctica</p><h2>Del primer concepto a una aplicación propia</h2></div><p>Aprende los fundamentos, explora herramientas de desarrollo y construye un proyecto paso a paso.</p></div>
+        <div class="home-detail-grid">
+          <article class="home-detail-card"><span>01 / COMPRENDER</span><h3>Construye tus bases</h3><p>Practica lógica, variables y estructuras para entender cómo se organiza un programa.</p></article>
+          <article class="home-detail-card"><span>02 / EXPLORAR</span><h3>Diseña para Android</h3><p>Conoce Android Studio y conecta la estructura del código con las pantallas de una aplicación.</p></article>
+          <article class="home-detail-card"><span>03 / CREAR</span><h3>Integra un proyecto</h3><p>Une lo aprendido en una app de práctica y revisa cada etapa durante el proceso.</p></article>
+        </div>
+        <a class="home-details-link" href="#clases" data-screen-nav="clases">Ver la ruta de formación <span aria-hidden="true">→</span></a>
       </div>
     </section>
 
@@ -102,10 +111,25 @@
         </article>
       </div>
     </section>
+    <section id="terminos" data-screen-view="terminos" class="app-screen hidden motion-safe:animate-cinematic-enter terms-screen">
+      <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:py-16">
+        <div class="terms-heading"><p class="eyebrow">Información del servicio</p><h1 class="mt-3 text-4xl font-black text-navy sm:text-5xl">Términos de uso</h1><p class="mt-4 max-w-3xl text-lg leading-relaxed text-slate-600">Estas condiciones describen el uso informativo y educativo de la plataforma Colibrí Dev.</p></div>
+        <div class="terms-draft"><strong>Borrador para revisión</strong><p>Antes de publicar esta página como documento legal definitivo, completa los datos del titular, contacto, condiciones comerciales de cada curso y el tratamiento de datos que realmente realiza la institución.</p></div>
+        <div class="terms-grid">
+          <article class="terms-card"><span>01</span><h2>Uso de la plataforma</h2><p>El sitio ofrece información de formación en programación, herramientas de consulta de certificados y, para el personal autorizado, funciones administrativas. Usa la plataforma de forma lícita y proporciona información correcta cuando corresponda.</p></article>
+          <article class="terms-card"><span>02</span><h2>Cursos y participación</h2><p>El contenido, duración, modalidad, calendario, requisitos y precio de cada curso deben informarse antes de la inscripción. La información específica comunicada para cada curso complementará estos términos.</p></article>
+          <article class="terms-card"><span>03</span><h2>Evaluación y certificados</h2><p>La emisión requiere que el registro del curso cumpla sus criterios de aprobación. Para los registros administrados por esta plataforma, la nota mínima configurada es 10,5. La consulta pública se realiza mediante el código de verificación.</p></article>
+          <article class="terms-card"><span>04</span><h2>Materiales y proyectos</h2><p>Los materiales institucionales se ofrecen con fines formativos y no deben redistribuirse como propios sin autorización. Los derechos sobre proyectos creados por participantes deberán aclararse en las condiciones particulares del curso.</p></article>
+          <article class="terms-card"><span>05</span><h2>Disponibilidad y servicios externos</h2><p>La plataforma depende de servicios externos como Google Sheets y Drive para ciertas funciones. La disponibilidad de esos servicios puede afectar temporalmente la consulta, sincronización o descarga de documentos.</p></article>
+          <article class="terms-card"><span>06</span><h2>Datos y contacto</h2><p>Los datos necesarios para administrar cursos y verificar certificados deben explicarse en una política de privacidad independiente. Titular legal, domicilio, correo de atención y canal para solicitudes: <strong>pendientes de completar por Colibrí Dev.</strong></p></article>
+        </div>
+        <p class="terms-note">Este borrador no sustituye la revisión legal. El plan del proyecto toma como referencia normativa peruana; valida el texto final y los datos del titular antes de publicarlo. Referencias: <a class="font-bold text-navy underline" href="https://www.gob.pe/institucion/congreso-de-la-republica/normas-legales/243470" target="_blank" rel="noopener">Ley N.° 29733</a> y <a class="font-bold text-navy underline" href="https://www.gob.pe/institucion/anpd/normas-legales/6554453-16-2024-jus" target="_blank" rel="noopener">Reglamento de Protección de Datos Personales</a>.</p>
+      </div>
+    </section>
   </main>
 
   <div id="login-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="login-title">
-    <div class="modal-card max-w-sm"><button class="modal-close" data-close="login-modal" aria-label="Cerrar">×</button><h2 id="login-title" class="text-xl font-black text-navy">Acceso administrador</h2><p class="mt-2 text-sm text-slate-600">Ingresa con la cuenta Google autorizada por Colibrí Dev.</p><div id="google-signin-button" class="mt-5 min-h-10"></div><div id="login-feedback" class="mt-3 hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="status"></div></div>
+    <div class="modal-card max-w-sm"><button class="modal-close" data-close="login-modal" aria-label="Cerrar">×</button><span class="eyebrow">Área protegida</span><h2 id="login-title" class="mt-2 text-xl font-black text-navy">Acceso administrador</h2><p class="mt-2 text-sm text-slate-600">Ingresa la contraseña administrativa para continuar.</p><form id="login-form" class="mt-5 grid gap-3"><label for="admin-password">Contraseña</label><input id="admin-password" type="password" class="form-control" autocomplete="current-password" minlength="14" required><div id="login-feedback" class="hidden rounded-lg px-3 py-2 text-sm" role="status"></div><button id="login-submit" class="rounded-lg bg-leaf px-4 py-3 font-bold text-white transition hover:bg-green-700" type="submit">Entrar al panel</button></form></div>
   </div>
 
   <section id="admin-screen" data-screen-view="admin" class="app-screen hidden admin-screen">
@@ -157,7 +181,7 @@
         <section id="tab-config" class="admin-tab-panel hidden">
           <div class="grid gap-5 lg:grid-cols-2">
             <div class="config-box"><h3>Conexión Google</h3><p class="mb-4 text-sm text-slate-600">La URL de Apps Script es pública y se configura primero en <code>app.config.js</code>. El panel puede sincronizar registros una vez que el administrador haya iniciado sesión.</p><label for="script-url">URL de Google Apps Script (.../exec)</label><input id="script-url" type="url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec"><button id="save-script-url" class="mt-3 rounded-lg bg-navy px-4 py-2.5 font-bold text-white" type="button">Guardar y sincronizar</button><p id="sync-feedback" class="mt-3 hidden text-sm"></p><div class="mt-4 flex flex-wrap gap-3 text-sm"><a class="font-bold text-navy underline" href="https://docs.google.com/spreadsheets/d/1zClwrOQXAckQtS2ADF8Gko5w3gJUQfawENbc5vHLgK4/edit" target="_blank" rel="noopener">Abrir Google Sheets</a><a class="font-bold text-navy underline" href="https://drive.google.com/drive/folders/1Q-xdAVxOdpwdDbPfMKKz0cLsO9u3Rqxj" target="_blank" rel="noopener">Abrir carpeta de certificados</a></div></div>
-            <div class="config-box"><h3>Acceso administrativo</h3><p class="text-sm leading-relaxed text-slate-600">El panel usa Google Identity Services. Apps Script verifica cada token y el correo permitido en cada operación. La credencial vive solo en memoria; no se guarda en el navegador ni se envía en la URL.</p><ol class="mt-3 list-inside list-decimal space-y-1 text-xs leading-relaxed text-slate-500"><li>Configura el cliente OAuth Web y autoriza el origen de GitHub Pages.</li><li>En Apps Script → Propiedades de secuencia de comandos configura <code>COLIBRI_GOOGLE_CLIENT_ID</code>, <code>COLIBRI_ADMIN_EMAILS</code> (correos separados por coma) y <code>COLIBRI_FRONTEND_ORIGINS</code> (orígenes HTTPS exactos).</li><li>Usa el mismo ID de cliente en <code>app.config.js</code>; configura ahí también <code>appsScriptUrl</code>.</li><li>Despliega Apps Script para ejecutarse como la cuenta propietaria con acceso web público; solo la verificación mínima es pública y cada operación administrativa exige una cuenta autorizada.</li><li>Autoriza Sheets, Drive, Docs y UrlFetch; ejecuta <code>removeLegacyAdminPassword()</code> una vez para retirar la propiedad antigua.</li></ol><p class="mt-3 text-xs leading-relaxed text-slate-500">Mantén la hoja y la carpeta privadas; no configures sus permisos como públicos.</p></div>
+            <div class="config-box"><h3>Acceso administrativo</h3><p class="text-sm leading-relaxed text-slate-600">La contraseña se valida en Apps Script. El navegador solo conserva una sesión temporal en memoria y cada operación administrativa vuelve a validarla en el servidor.</p><ol class="mt-3 list-inside list-decimal space-y-1 text-xs leading-relaxed text-slate-500"><li>En el editor de Apps Script, ejecuta <code>configureAdminPassword()</code> desde el proyecto vinculado al Sheet.</li><li>Elige una contraseña única de al menos 14 caracteres en la ventana de configuración.</li><li>En Propiedades del script conserva <code>COLIBRI_FRONTEND_ORIGINS</code> con el origen HTTPS del sitio.</li><li>Despliega la versión actual de Apps Script como aplicación web, ejecutada como la cuenta propietaria y con acceso para cualquiera.</li><li>La contraseña se guarda como hash en las propiedades de Apps Script; no la escribas en archivos del repositorio.</li></ol><p class="mt-3 text-xs leading-relaxed text-slate-500">Mantén la hoja y la carpeta privadas. La sesión expira automáticamente y tendrás que iniciar sesión de nuevo.</p></div>
             <div class="config-box lg:col-span-2"><h3>Identidad de la empresa</h3><div class="grid gap-4 md:grid-cols-2"><div><label for="company-name-input">Nombre de la empresa</label><input id="company-name-input" class="form-control" maxlength="80" placeholder="Nombre de la empresa"><p class="mt-2 text-xs text-slate-500">Se actualizará en el encabezado, diploma y pie de página.</p></div><div><label for="company-logo-input">Logo de la empresa</label><input id="company-logo-input" type="file" accept="image/*" class="form-control"><img id="brand-preview" class="brand-preview" alt="Vista previa del logo"><p class="mt-2 text-xs text-slate-500">Imagen PNG, JPG, WEBP o similar; máximo 512 KB.</p></div></div><div class="mt-4 flex flex-wrap items-center gap-3"><button id="save-brand" class="rounded-lg bg-leaf px-4 py-2.5 font-bold text-white" type="button">Guardar identidad</button><button id="reset-brand" class="rounded-lg border border-slate-300 px-4 py-2.5 font-bold text-slate-700" type="button">Restaurar valores iniciales</button></div><p id="brand-feedback" class="mt-3 hidden text-sm" role="status"></p></div>
           </div>
         </section>
@@ -165,9 +189,8 @@
     </div>
   </section>
 
-  <footer class="bg-navy px-4 py-8 text-center text-sm text-slate-300"><strong id="footer-company-name" class="text-white">Colibrí Dev.</strong><span class="mx-2 text-leaf">•</span>Tecnología y formación en programación Android</footer>
+  <footer class="bg-navy px-4 py-8 text-center text-sm text-slate-300"><strong id="footer-company-name" class="text-white">Colibrí Dev.</strong><span class="mx-2 text-leaf">•</span>Tecnología y formación en programación Android<span class="mx-2 text-leaf">•</span><a href="#terminos" data-screen-nav="terminos" class="text-white underline underline-offset-4">Términos de uso</a></footer>
 
-  <script src="app.config.js"></script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

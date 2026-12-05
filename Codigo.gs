@@ -4,6 +4,7 @@ var SHEET_NAME = 'certificados';
 var HEADERS = ['codigo', 'dni', 'estudiante', 'programa', 'tipo', 'horas', 'fecha', 'promedio', 'estado', 'driveFileId', 'driveUrl'];
 var AUDIT_SHEET_NAME = 'Auditoria';
 var AUDIT_HEADERS = ['eventoId', 'usuarioId', 'accion', 'entidad', 'entidadId', 'fecha', 'resultado'];
+var ADMIN_SESSION_TTL_SECONDS = 21600;
 
 function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'POST_REQUIRED' }))
@@ -35,17 +36,13 @@ function doPost(e) {
 function processRequest(action, payload) {
   payload = payload || {};
   if (action === 'verify') return verifyPublicCertificate(payload.query);
-  var allowedActions = ['adminAuth', 'getAll', 'saveCert', 'deleteCert', 'importBatch', 'generatePdf'];
+  if (action === 'adminAuth') return createAdminSession(payload.password);
+  var allowedActions = ['getAll', 'saveCert', 'deleteCert', 'importBatch', 'generatePdf'];
   if (allowedActions.indexOf(action) === -1) return { ok: false, error: 'UNKNOWN_ACTION' };
 
-  var identity = verifyGoogleAdmin(payload.googleCredential);
+  var identity = verifyAdminSession(payload.adminSessionToken);
   if (!identity.ok) {
-    if (identity.email) recordAudit(identity.email, action, '', 'DENIED');
     return { ok: false, error: identity.error };
-  }
-  if (action === 'adminAuth') {
-    recordAudit(identity.email, action, '', 'OK');
-    return { ok: true, email: identity.email };
   }
 
   var lock = LockService.getScriptLock();
@@ -122,44 +119,59 @@ function processRequest(action, payload) {
   return result || { ok: false, error: 'SERVER_ERROR' };
 }
 
-function verifyGoogleAdmin(credential) {
+function configureAdminPassword() {
+  var html = HtmlService.createHtmlOutput(
+    '<!doctype html><meta charset="utf-8"><style>body{font:14px Arial,sans-serif;padding:16px;color:#0B224B}label{display:block;margin:12px 0 5px;font-weight:bold}input{box-sizing:border-box;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px}button{margin-top:16px;padding:10px 14px;border:0;border-radius:8px;background:#3FA622;color:white;font-weight:bold;cursor:pointer}#status{margin-top:12px;color:#475569}</style>' +
+    '<h2>Configurar acceso administrativo</h2><p>Elige una contraseña única de al menos 14 caracteres. Se guardará como hash en las propiedades del script.</p>' +
+    '<form id="setup"><label for="password">Nueva contraseña</label><input id="password" type="password" minlength="14" autocomplete="new-password" required>' +
+    '<label for="confirm">Confirmar contraseña</label><input id="confirm" type="password" minlength="14" autocomplete="new-password" required>' +
+    '<button type="submit">Guardar contraseña</button><div id="status" role="status"></div></form>' +
+    '<script>document.getElementById("setup").addEventListener("submit",function(e){e.preventDefault();var p=document.getElementById("password").value;var c=document.getElementById("confirm").value;var s=document.getElementById("status");if(p!==c){s.textContent="Las contraseñas no coinciden.";return;}s.textContent="Guardando…";google.script.run.withSuccessHandler(function(m){s.textContent=m;document.getElementById("setup").reset();}).withFailureHandler(function(){s.textContent="No se pudo guardar. Inténtalo de nuevo.";}).saveAdminPassword(p);});</script>'
+  ).setWidth(420).setHeight(380);
+  SpreadsheetApp.getUi().showModalDialog(html, 'Configurar contraseña');
+}
+
+function saveAdminPassword(password) {
+  var value = String(password || '');
+  if (value.length < 14 || value.length > 256) throw new Error('La contraseña debe tener entre 14 y 256 caracteres.');
+  var salt = Utilities.getUuid() + Utilities.getUuid();
   var properties = PropertiesService.getScriptProperties();
-  var clientId = String(properties.getProperty('COLIBRI_GOOGLE_CLIENT_ID') || '').trim();
-  var adminEmails = String(properties.getProperty('COLIBRI_ADMIN_EMAILS') || '').split(',').map(function (email) { return email.trim().toLowerCase(); }).filter(String);
-  if (!clientId || !adminEmails.length) return { ok: false, error: 'OAUTH_NOT_CONFIGURED' };
-  var token = String(credential || '');
-  if (!token || token.length > 10000) return { ok: false, error: 'AUTH_REQUIRED' };
+  properties.setProperty('COLIBRI_ADMIN_PASSWORD_SALT', salt);
+  properties.setProperty('COLIBRI_ADMIN_PASSWORD_HASH', hashAdminPassword(value, salt));
+  properties.deleteProperty('COLIBRI_GOOGLE_CLIENT_ID');
+  properties.deleteProperty('COLIBRI_ADMIN_EMAILS');
+  return 'Contraseña guardada. Puedes cerrar esta ventana.';
+}
 
-  var cache = CacheService.getScriptCache();
+function hashAdminPassword(password, salt) {
+  var digest = String(salt) + ':' + String(password);
+  for (var i = 0; i < 10000; i++) {
+    digest = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, digest, Utilities.Charset.UTF_8));
+  }
+  return digest;
+}
+
+function createAdminSession(password) {
+  var properties = PropertiesService.getScriptProperties();
+  var salt = String(properties.getProperty('COLIBRI_ADMIN_PASSWORD_SALT') || '');
+  var expected = String(properties.getProperty('COLIBRI_ADMIN_PASSWORD_HASH') || '');
+  if (!salt || !expected) return { ok: false, error: 'ADMIN_PASSWORD_NOT_CONFIGURED' };
+  var value = String(password || '');
+  if (!value || value.length > 256 || hashAdminPassword(value, salt) !== expected) return { ok: false, error: 'INVALID_PASSWORD' };
+
+  var token = Utilities.getUuid() + Utilities.getUuid() + Utilities.getUuid();
   var tokenHash = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token, Utilities.Charset.UTF_8)).replace(/=+$/, '');
-  var cacheKey = 'google_claim_' + tokenHash;
-  var claims = null;
-  var cached = cache.get(cacheKey);
-  if (cached) {
-    try { claims = JSON.parse(cached); } catch (cacheError) { claims = null; }
-  }
-  if (!claims) {
-    try {
-      var response = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(token), { muteHttpExceptions: true });
-      if (response.getResponseCode() !== 200) return { ok: false, error: 'AUTH_REQUIRED' };
-      claims = JSON.parse(response.getContentText());
-    } catch (error) {
-      Logger.log('Google credential validation failed.');
-      return { ok: false, error: 'AUTH_REQUIRED' };
-    }
-  }
+  CacheService.getScriptCache().put('admin_session_' + tokenHash, 'admin', ADMIN_SESSION_TTL_SECONDS);
+  recordAudit('admin', 'adminAuth', '', 'OK');
+  return { ok: true, sessionToken: token, expiresIn: ADMIN_SESSION_TTL_SECONDS };
+}
 
-  var email = String(claims.email || '').trim().toLowerCase();
-  var expiration = Number(claims.exp || 0);
-  var now = Math.floor(Date.now() / 1000);
-  var verified = claims.email_verified === true || String(claims.email_verified).toLowerCase() === 'true';
-  var valid = String(claims.aud || '') === clientId &&
-    ['accounts.google.com', 'https://accounts.google.com'].indexOf(String(claims.iss || '')) !== -1 &&
-    expiration > now && verified && email;
-  if (!valid) return { ok: false, error: 'AUTH_REQUIRED', email: email };
-  if (!cached) cache.put(cacheKey, JSON.stringify(claims), Math.min(3600, Math.max(1, expiration - now)));
-  if (adminEmails.indexOf(email) === -1) return { ok: false, error: 'NOT_ALLOWED', email: email };
-  return { ok: true, email: email };
+function verifyAdminSession(token) {
+  var value = String(token || '');
+  if (!value || value.length > 512) return { ok: false, error: 'AUTH_REQUIRED' };
+  var tokenHash = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, value, Utilities.Charset.UTF_8)).replace(/=+$/, '');
+  if (CacheService.getScriptCache().get('admin_session_' + tokenHash) !== 'admin') return { ok: false, error: 'AUTH_REQUIRED' };
+  return { ok: true, email: 'admin' };
 }
 
 function verifyPublicCertificate(value) {

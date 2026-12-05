@@ -1,10 +1,12 @@
+import './app.config.js';
+
 const DEFAULT_LOGO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff"/><path d="M18 33c8-13 19-16 31-11-8 2-13 7-16 15-5 1-10-1-15-4Z" fill="#3FA622"/><path d="M33 36c-8-7-11-14-8-22 8 5 12 12 12 20Z" fill="#0B224B"/><path d="M47 23l13-8-10 13Z" fill="#F59E0B"/><circle cx="39" cy="27" r="2" fill="#fff"/><path d="M25 36c-3 8-1 13 5 17-9 0-15-4-18-11Z" fill="#84cc16"/></svg>');
 const KEYS = { scriptUrl:'colibri_script_url', companyName:'colibri_company_name', companyLogo:'colibri_company_logo' };
-const SCREEN_IDS = { inicio:'inicio', empresa:'empresa', clases:'clases', certificados:'certificados', admin:'admin-screen' };
+const SCREEN_IDS = { inicio:'inicio', empresa:'empresa', clases:'clases', certificados:'certificados', terminos:'terminos', admin:'admin-screen' };
 
 let certificates = [];
 let isAdmin = false;
-let adminCredential = '';
+let adminSessionToken = '';
 let workbook = null;
 let pendingImports = [];
 let gradeSelections = {};
@@ -125,14 +127,14 @@ async function api(action,payload={}) {
   if(!url) return {ok:false,error:'NO_URL'};
   const requestPayload={...payload};
   if(action!=='verify'&&action!=='adminAuth') {
-    if(!adminCredential) return {ok:false,error:'AUTH_REQUIRED'};
-    requestPayload.googleCredential=adminCredential;
+    if(!adminSessionToken) return {ok:false,error:'AUTH_REQUIRED'};
+    requestPayload.adminSessionToken=adminSessionToken;
   }
   try {
     const result=await postMessageRequest(url,action,requestPayload);
     if(result&&result.error==='AUTH_REQUIRED'&&action!=='adminAuth') {
-      isAdmin=false; adminCredential=''; navigateTo('inicio'); openModal('login-modal'); prepareGoogleSignIn();
-      setLoginFeedback('La sesión de Google caducó. Vuelve a ingresar.');
+      isAdmin=false; adminSessionToken=''; navigateTo('inicio'); openModal('login-modal');
+      setLoginFeedback('La sesión caducó. Vuelve a ingresar.');
     }
     return result;
   }
@@ -214,64 +216,33 @@ function setLoginFeedback(message,success=false) {
   feedback.textContent=message;
   feedback.className='mt-3 rounded-lg px-3 py-2 text-sm '+(success?'bg-green-50 text-green-700':'bg-red-50 text-red-700');
 }
-function loadGoogleIdentity() {
-  if(window.google&&window.google.accounts&&window.google.accounts.id) return Promise.resolve();
-  return new Promise((resolve,reject)=>{
-    const existing=document.querySelector('script[data-google-identity]');
-    const script=existing||document.createElement('script');
-    const onLoad=()=>resolve();
-    const onError=()=>reject(new Error('No se pudo cargar el inicio de sesión de Google.'));
-    script.addEventListener('load',onLoad,{once:true});
-    script.addEventListener('error',onError,{once:true});
-    if(!existing) {
-      script.src='https://accounts.google.com/gsi/client';
-      script.async=true;
-      script.defer=true;
-      script.dataset.googleIdentity='true';
-      document.head.appendChild(script);
-    }
-  });
-}
-async function prepareGoogleSignIn() {
-  const clientId=window.COLIBRI_CONFIG&&window.COLIBRI_CONFIG.googleClientId;
-  if(!clientId) {
-    setLoginFeedback('Falta configurar el ID de cliente OAuth en app.config.js.');
-    return;
-  }
-  const container=document.getElementById('google-signin-button');
-  container.replaceChildren();
-  setLoginFeedback('Cargando acceso seguro de Google…',true);
-  try {
-    await loadGoogleIdentity();
-    window.google.accounts.id.initialize({client_id:clientId,callback:handleGoogleCredential,auto_select:false});
-    window.google.accounts.id.renderButton(container,{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'rectangular',width:Math.min(container.clientWidth||300,360)});
-    document.getElementById('login-feedback').classList.add('hidden');
-  } catch(error) {
-    setLoginFeedback(error.message||'No se pudo iniciar el acceso con Google.');
-  }
-}
-async function handleGoogleCredential(response) {
-  const credential=response&&response.credential;
-  if(!credential) { setLoginFeedback('Google no entregó una credencial válida. Inténtalo nuevamente.'); return; }
-  if(!getScriptUrl()) { setLoginFeedback('Configura primero la URL de Google Apps Script en la página.'); return; }
-  setLoginFeedback('Verificando permisos…',true);
-  const result=await api('adminAuth',{googleCredential:credential});
+async function authenticateAdmin(event) {
+  event.preventDefault();
+  const form=document.getElementById('login-form');
+  const button=document.getElementById('login-submit');
+  const password=document.getElementById('admin-password').value;
+  if(!getScriptUrl()) { setLoginFeedback('Falta configurar la URL de Apps Script en app.config.js.'); return; }
+  button.disabled=true;
+  setLoginFeedback('Validando acceso...',true);
+  const result=await api('adminAuth',{password});
+  form.reset();
+  button.disabled=false;
   if(!result.ok) {
-    const message=result.error==='NOT_ALLOWED'?'Esta cuenta Google no está autorizada como administradora.':
-      result.error==='OAUTH_NOT_CONFIGURED'?'El acceso Google aún no está configurado en Apps Script.':
-      'No se pudo validar la cuenta. Comprueba la conexión e inténtalo nuevamente.';
+    const message=result.error==='ADMIN_PASSWORD_NOT_CONFIGURED'?'Configura la contraseña en Apps Script ejecutando configureAdminPassword().':
+      result.error==='INVALID_PASSWORD'?'La contraseña no es correcta.':
+      'No se pudo validar el acceso. Comprueba la conexión con Apps Script e inténtalo de nuevo.';
     setLoginFeedback(message);
     return;
   }
-  adminCredential=credential;
+  adminSessionToken=String(result.sessionToken||'');
+  if(!adminSessionToken) { setLoginFeedback('Apps Script no devolvió una sesión válida.'); return; }
   isAdmin=true;
   closeModal('login-modal');
   navigateTo('admin');
   const refresh=await refreshCertificates();
-  if(!refresh.ok) showSyncFeedback('Acceso autorizado, pero no se pudo cargar Google Sheets. Revise la URL y la configuración.',false);
+  if(!refresh.ok) showSyncFeedback('Acceso autorizado, pero no se pudo cargar Google Sheets. Revise la conexión.',false);
   renderTable();
-}
-function switchTab(name) {
+}function switchTab(name) {
   document.querySelectorAll('.admin-tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.tab===name));
   document.querySelectorAll('.admin-tab-panel').forEach(panel=>panel.classList.add('hidden'));
   document.getElementById('tab-'+name).classList.remove('hidden');
@@ -536,12 +507,13 @@ window.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('verify-form').addEventListener('submit',e=>{e.preventDefault();handleVerify(document.getElementById('verify-input').value);});
   document.getElementById('admin-access').addEventListener('click',()=>{
     if(isAdmin) navigateTo('admin');
-    else { openModal('login-modal'); prepareGoogleSignIn(); }
+    else openModal('login-modal');
   });
+  document.getElementById('login-form').addEventListener('submit',authenticateAdmin);
   document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>closeModal(btn.dataset.close)));
   document.querySelectorAll('.modal').forEach(modal=>modal.addEventListener('click',e=>{if(e.target===modal) closeModal(modal.id);}));
   document.getElementById('admin-exit').addEventListener('click',()=>{
-    isAdmin=false; adminCredential=''; navigateTo('inicio');
+    isAdmin=false; adminSessionToken=''; navigateTo('inicio');
   });
   document.querySelectorAll('.admin-tab').forEach(tab=>tab.addEventListener('click',()=>switchTab(tab.dataset.tab)));
   document.getElementById('certificate-form').addEventListener('submit',saveCertificate);
