@@ -8,18 +8,18 @@ module.exports = {
       },
       keyframes: {
         'cinematic-enter': {
-          '0%': { opacity: '0', transform: 'translate3d(0, 34px, 0) scale(.985)', filter: 'blur(8px)' },
-          '55%': { opacity: '.82', filter: 'blur(2px)' },
+          '0%': { opacity: '0', transform: 'translate3d(0, 18px, 0) scale(.992)', filter: 'blur(4px)' },
+          '45%': { opacity: '.92', filter: 'blur(.8px)' },
           '100%': { opacity: '1', transform: 'translate3d(0, 0, 0) scale(1)', filter: 'blur(0)' }
         },
         'slow-drift': {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-12px)' }
+          '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
+          '50%': { transform: 'translate3d(0, -10px, 0)' }
         }
       },
       animation: {
-        'cinematic-enter': 'cinematic-enter .78s cubic-bezier(.2,.75,.25,1) both',
-        'slow-drift': 'slow-drift 7s ease-in-out infinite'
+        'cinematic-enter': 'cinematic-enter .42s cubic-bezier(.22, 1, .36, 1) both',
+        'slow-drift': 'slow-drift 6.5s ease-in-out infinite'
       }
     }
   }

@@ -8,19 +8,22 @@
   <meta property="og:title" content="Colibrí Dev. | Tecnología y formación">
   <meta property="og:description" content="Aprende programación, crea aplicaciones Android y construye proyectos con acompañamiento práctico.">
   <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body class="bg-cloud text-slate-800">
-  <header class="site-header sticky top-0 z-40 border-b border-white/10 bg-navy text-white">
-    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-      <a href="#inicio" data-screen-nav="inicio" class="flex items-center gap-3" aria-label="Colibrí Dev inicio">
+  <header class="site-header">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <a href="#inicio" data-screen-nav="inicio" class="flex min-w-0 items-center gap-2.5 sm:gap-3" aria-label="Colibrí Dev inicio">
         <img id="brand-logo" class="brand-logo" alt="Logo de la empresa">
-        <div>
-          <strong id="company-name" class="block text-lg leading-none">Colibrí Dev.</strong>
-          <small class="text-xs text-slate-300">Tecnología y formación</small>
+        <div class="min-w-0">
+          <strong id="company-name" class="block truncate text-base leading-none sm:text-lg">Colibrí Dev.</strong>
+          <small class="hidden text-xs text-slate-300 sm:block">Tecnología y formación</small>
         </div>
       </a>
       <nav class="hidden items-center gap-1 lg:flex" aria-label="Navegación principal">
@@ -32,126 +35,357 @@
         <a class="screen-link" href="#contacto" data-screen-nav="contacto">Contacto</a>
         <a class="screen-link" href="#certificados" data-screen-nav="certificados">Certificados</a>
       </nav>
-      <div class="flex items-center gap-2">
-        <button id="admin-access" class="rounded-lg border border-white/30 px-3 py-2 text-sm font-bold transition hover:border-leaf hover:bg-leaf sm:px-4">Panel Admin</button>
+      <div class="flex shrink-0 items-center gap-2">
+        <button id="admin-access" type="button" class="rounded-lg border border-white/30 bg-white/5 px-3 py-2 text-xs font-bold transition hover:border-leaf hover:bg-leaf sm:px-4 sm:text-sm">Panel Admin</button>
         <button id="mobile-menu-button" class="mobile-menu-button lg:hidden" type="button" aria-label="Abrir navegación" aria-expanded="false" aria-controls="mobile-navigation">☰</button>
       </div>
     </div>
     <nav id="mobile-navigation" class="mobile-navigation hidden lg:hidden" aria-label="Navegación móvil">
-      <a href="#inicio" data-screen-nav="inicio">Inicio</a><a href="#empresa" data-screen-nav="empresa">Empresa</a><a href="#formacion" data-screen-nav="formacion">Formación</a><a href="#cursos" data-screen-nav="cursos">Cursos</a><a href="#ayuda" data-screen-nav="ayuda">Ayuda</a><a href="#contacto" data-screen-nav="contacto">Contacto</a><a href="#certificados" data-screen-nav="certificados">Certificados</a><a href="#terminos" data-screen-nav="terminos">Términos</a>
+      <a href="#inicio" data-screen-nav="inicio">Inicio</a>
+      <a href="#empresa" data-screen-nav="empresa">Empresa</a>
+      <a href="#formacion" data-screen-nav="formacion">Formación</a>
+      <a href="#cursos" data-screen-nav="cursos">Cursos</a>
+      <a href="#ayuda" data-screen-nav="ayuda">Ayuda</a>
+      <a href="#contacto" data-screen-nav="contacto">Contacto</a>
+      <a href="#certificados" data-screen-nav="certificados">Certificados</a>
+      <a href="#terminos" data-screen-nav="terminos">Términos</a>
     </nav>
   </header>
 
   <main id="screen-container" class="screen-container">
-    <section id="inicio" data-screen-view="inicio" class="app-screen motion-safe:animate-cinematic-enter hero relative overflow-hidden bg-navy text-white">
-      <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:min-h-[calc(100vh-76px)] lg:grid-cols-[1fr_1fr]">
+    <section id="inicio" data-screen-view="inicio" class="app-screen is-entering hero relative overflow-hidden text-white">
+      <div class="hero-ambient hero-ambient-green" aria-hidden="true"></div>
+      <div class="hero-ambient hero-ambient-amber" aria-hidden="true"></div>
+      <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:min-h-[calc(100vh-76px)] lg:grid-cols-[1.02fr_.98fr]">
         <div class="hero-copy relative z-10">
-          <span class="inline-block rounded-full border border-leaf/50 bg-leaf/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-green-300">Tecnología práctica para todos</span>
-          <h1 class="mt-5 max-w-3xl text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">Aprende a crear aplicaciones Android</h1>
-          <p class="mt-5 max-w-2xl text-lg text-slate-300">Clases prácticas de programación móvil con Android Studio, desde las bases hasta tu primera aplicación.</p>
+          <span class="inline-flex items-center gap-2 rounded-full border border-leaf/50 bg-leaf/15 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-green-300 backdrop-blur-sm">
+            <span class="h-2 w-2 rounded-full bg-leaf" aria-hidden="true"></span>
+            Tecnología práctica para todos
+          </span>
+          <h1 class="mt-5 max-w-3xl text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">Aprende a crear aplicaciones Android</h1>
+          <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">Clases prácticas de programación móvil con Android Studio, desde las bases lógicas hasta publicar tu primera aplicación.</p>
           <div class="mt-7 flex flex-wrap gap-3">
-            <a href="#formacion" data-screen-nav="formacion" class="inline-flex rounded-lg bg-leaf px-5 py-3 font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-green-600">Explorar formación</a>
-            <a href="#empresa" data-screen-nav="empresa" class="inline-flex rounded-lg border border-white/30 px-5 py-3 font-bold text-white transition hover:bg-white/10">Conoce Colibrí Dev.</a>
+            <a href="#formacion" data-screen-nav="formacion" class="inline-flex items-center gap-2 rounded-xl bg-leaf px-5 py-3 text-sm font-bold text-white shadow-lg shadow-leaf/25 transition hover:-translate-y-0.5 hover:bg-green-600 sm:text-base">
+              Explorar formación <span aria-hidden="true">→</span>
+            </a>
+            <a href="#certificados" data-screen-nav="certificados" class="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-5 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:border-white/50 hover:bg-white/10 sm:text-base">
+              Validar certificado
+            </a>
           </div>
-          <div class="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm text-slate-300"><span><strong class="mr-2 text-green-300">01</strong>Aprender haciendo</span><span><strong class="mr-2 text-amber-300">02</strong>Crear proyectos reales</span></div>
+          <div class="mt-9 flex flex-wrap gap-x-7 gap-y-3 border-t border-white/10 pt-6 text-sm text-slate-300">
+            <span class="flex items-center gap-2"><strong class="text-green-300">01</strong> Aprender haciendo</span>
+            <span class="flex items-center gap-2"><strong class="text-amber-300">02</strong> Proyectos reales</span>
+            <span class="flex items-center gap-2"><strong class="text-sky-300">03</strong> Certificación verificable</span>
+          </div>
         </div>
-        <div class="hero-visual relative mx-auto h-[340px] w-full max-w-[620px] sm:h-[440px]">
+        <div class="hero-visual relative mx-auto h-[350px] w-full max-w-[620px] sm:h-[440px]">
           <img class="hero-photo" src="https://images.pexels.com/photos/7742816/pexels-photo-7742816.jpeg?auto=compress&amp;dpr=1&amp;w=1500" alt="Estudiantes trabajando en una clase de tecnología con sus computadores" fetchpriority="high">
           <div class="hero-photo-shade"></div>
-          <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
-          <div class="hero-caption"><span class="caption-dot"></span><div><strong>Del código a la idea</strong><small>Formación práctica en desarrollo Android</small></div></div>
-          <div class="hero-floating-card motion-safe:animate-slow-drift"><span class="text-xs uppercase tracking-wider text-slate-500">Tu siguiente proyecto</span><strong class="mt-1 block text-lg text-navy">Una app hecha por ti</strong><span class="mt-2 flex items-center gap-2 text-xs font-bold text-leaf"><span class="caption-dot"></span>Aprendizaje práctico</span></div>
+          <div class="hero-orbit orbit-one" aria-hidden="true"></div>
+          <div class="hero-orbit orbit-two" aria-hidden="true"></div>
+          <div class="hero-floating-card motion-safe:animate-slow-drift">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tu siguiente proyecto</span>
+            <strong class="mt-1 block text-base font-black text-navy sm:text-lg">Una app hecha por ti</strong>
+            <span class="mt-2 flex items-center gap-2 text-xs font-bold text-leaf"><span class="caption-dot"></span>Aprendizaje práctico</span>
+          </div>
+          <div class="hero-caption">
+            <span class="caption-dot"></span>
+            <div>
+              <strong>Del código a la idea</strong>
+              <small>Formación práctica en desarrollo Android</small>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="home-details mx-auto max-w-7xl px-4 pb-14 sm:px-6">
-        <div class="home-details-heading"><div><p class="eyebrow text-green-300">Una ruta práctica</p><h2>Del primer concepto a una aplicación propia</h2></div><p>Aprende los fundamentos, explora herramientas de desarrollo y construye un proyecto paso a paso.</p></div>
+      <div class="home-details relative z-10 mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+        <div class="home-details-heading">
+          <div>
+            <p class="eyebrow text-green-300">Una ruta práctica</p>
+            <h2>Del primer concepto a una aplicación propia</h2>
+          </div>
+          <p>Aprende los fundamentos, explora herramientas profesionales y construye un proyecto paso a paso.</p>
+        </div>
         <div class="home-detail-grid">
-          <article class="home-detail-card"><span>01 / COMPRENDER</span><h3>Construye tus bases</h3><p>Practica lógica, variables y estructuras para entender cómo se organiza un programa.</p></article>
-          <article class="home-detail-card"><span>02 / EXPLORAR</span><h3>Diseña para Android</h3><p>Conoce Android Studio y conecta la estructura del código con las pantallas de una aplicación.</p></article>
-          <article class="home-detail-card"><span>03 / CREAR</span><h3>Integra un proyecto</h3><p>Une lo aprendido en una app de práctica y revisa cada etapa durante el proceso.</p></article>
+          <article class="home-detail-card">
+            <span>01 / COMPRENDER</span>
+            <h3>Construye tus bases</h3>
+            <p>Practica lógica, variables y estructuras para entender cómo se organiza un programa desde cero.</p>
+          </article>
+          <article class="home-detail-card">
+            <span>02 / EXPLORAR</span>
+            <h3>Diseña para Android</h3>
+            <p>Conoce Android Studio y conecta la estructura del código con las pantallas reales de una aplicación.</p>
+          </article>
+          <article class="home-detail-card">
+            <span>03 / CREAR</span>
+            <h3>Integra un proyecto</h3>
+            <p>Une lo aprendido en una app de práctica, prueba cada pantalla y valida tu avance con acompañamiento.</p>
+          </article>
         </div>
-        <a class="home-details-link" href="#formacion" data-screen-nav="formacion">Ver la ruta de formación <span aria-hidden="true">→</span></a>
+        <div class="mt-6 flex flex-wrap items-center gap-6">
+          <a class="home-details-link" href="#formacion" data-screen-nav="formacion">Ver la ruta de formación <span aria-hidden="true">→</span></a>
+          <a class="home-details-link text-amber-200 hover:text-white" href="#empresa" data-screen-nav="empresa">Conoce Colibrí Dev. <span aria-hidden="true">→</span></a>
+        </div>
       </div>
     </section>
 
-    <section id="empresa" data-screen-view="empresa" class="app-screen hidden motion-safe:animate-cinematic-enter company-screen">
-      <div class="mx-auto grid min-h-[calc(100vh-76px)] max-w-7xl items-center gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[.9fr_1.1fr] lg:py-16">
-        <div class="company-copy"><p class="eyebrow">Quiénes somos</p><h1 class="mt-3 text-4xl font-black leading-tight text-navy sm:text-5xl">Tecnología que abre oportunidades</h1><p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600"><strong class="text-navy">Colibrí Dev.</strong> acerca la programación a personas y organizaciones mediante formación práctica, acompañamiento y proyectos digitales.</p><p class="mt-4 max-w-xl leading-relaxed text-slate-600">Aprendemos haciendo: entendemos cada herramienta, construimos soluciones paso a paso y llevamos las ideas a proyectos que se pueden probar y compartir.</p><div class="company-principles"><article><span>01</span><strong>Aprendizaje práctico</strong><p>Conceptos que se convierten en ejercicios y proyectos.</p></article><article><span>02</span><strong>Acompañamiento</strong><p>Una ruta guiada para avanzar con claridad.</p></article><article><span>03</span><strong>Tecnología útil</strong><p>Herramientas digitales aplicadas a ideas reales.</p></article></div><a href="#formacion" data-screen-nav="formacion" class="mt-8 inline-flex items-center gap-3 rounded-lg bg-navy px-5 py-3 font-bold text-white transition hover:bg-leaf">Conoce la formación <span aria-hidden="true">→</span></a></div>
-        <figure class="company-visual"><img src="https://images.pexels.com/photos/8199165/pexels-photo-8199165.jpeg?auto=compress&amp;dpr=1&amp;w=1500" alt="Grupo de estudiantes aprendiendo en un aula con computadores" loading="lazy"><figcaption><span>Aprendizaje colaborativo</span><strong>Ideas que se convierten en soluciones</strong></figcaption><span class="visual-index">01 / 04</span></figure>
+    <section id="empresa" data-screen-view="empresa" class="app-screen hidden company-screen">
+      <div class="mx-auto grid min-h-[calc(100vh-76px)] max-w-7xl items-center gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[.95fr_1.05fr] lg:py-16">
+        <div class="company-copy">
+          <p class="eyebrow">Quiénes somos</p>
+          <h1 class="mt-3 text-4xl font-black leading-tight text-navy sm:text-5xl">Tecnología que abre oportunidades</h1>
+          <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600"><strong class="text-navy">Colibrí Dev.</strong> acerca la programación a personas y organizaciones mediante formación práctica, acompañamiento cercano y proyectos digitales aplicables.</p>
+          <p class="mt-4 max-w-xl leading-relaxed text-slate-600">Aprendemos haciendo: entendemos cada herramienta, construimos soluciones paso a paso y llevamos las ideas a aplicaciones funcionales que se pueden probar y compartir.</p>
+          <div class="company-principles">
+            <article><span>01</span><strong>Aprendizaje práctico</strong><p>Conceptos claros que se convierten en ejercicios guiados y proyectos reales.</p></article>
+            <article><span>02</span><strong>Acompañamiento</strong><p>Una ruta estructurada para avanzar con seguridad desde los primeros pasos.</p></article>
+            <article><span>03</span><strong>Tecnología útil</strong><p>Herramientas digitales modernas aplicadas a resolver necesidades concretas.</p></article>
+          </div>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#formacion" data-screen-nav="formacion" class="button-primary">Conoce la formación <span aria-hidden="true">→</span></a>
+            <a href="#cursos" data-screen-nav="cursos" class="button-secondary">Explorar cursos</a>
+          </div>
+        </div>
+        <figure class="company-visual">
+          <img src="https://images.pexels.com/photos/8199165/pexels-photo-8199165.jpeg?auto=compress&amp;dpr=1&amp;w=1500" alt="Grupo de estudiantes aprendiendo en un aula con computadores">
+          <figcaption>
+            <span>Aprendizaje colaborativo</span>
+            <strong>Ideas que se convierten en soluciones</strong>
+          </figcaption>
+          <span class="visual-index">01 / 04</span>
+        </figure>
       </div>
     </section>
 
-    <section id="clases" data-screen-view="formacion" class="app-screen hidden motion-safe:animate-cinematic-enter classes-screen">
+    <section id="clases" data-screen-view="formacion" class="app-screen hidden classes-screen">
       <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:py-14">
-        <div class="classes-heading"><div><p class="eyebrow">Formación</p><h1 class="mt-2 text-4xl font-black text-navy sm:text-5xl">Aprende. Construye. Publica.</h1><p class="mt-4 max-w-2xl leading-relaxed text-slate-600">Clases de programación Android para transformar los fundamentos del código en una aplicación móvil funcional.</p><a href="#cursos" data-screen-nav="cursos" class="section-inline-link">Explorar el curso de Android Studio <span aria-hidden="true">→</span></a></div><div class="classes-count"><strong>01</strong><span>Ruta de aprendizaje<br>de la idea a la app</span></div></div>
-        <div class="classes-feature"><img src="https://images.unsplash.com/photo-1778146476147-5f8d4bd03c79?auto=format&amp;fit=crop&amp;w=1500&amp;q=85" alt="Computador y teléfono durante una sesión de desarrollo de aplicaciones" loading="lazy"><div class="classes-feature-copy"><span class="eyebrow text-green-300">Aprendizaje práctico</span><h2>Tu primera aplicación empieza aquí</h2><p>Explora las herramientas, crea interfaces y reúne cada parte en un proyecto móvil guiado.</p></div></div>
-        <div class="grid gap-4 md:grid-cols-3">
-          <article class="service-card"><div class="service-icon">01</div><h3>Fundamentos</h3><p>Lógica, variables, condicionales y estructuras para construir una base sólida.</p></article>
-          <article class="service-card"><div class="service-icon">02</div><h3>Android Studio</h3><p>Diseña interfaces y programa pantallas y funciones para dispositivos Android.</p></article>
-          <article class="service-card"><div class="service-icon">03</div><h3>Proyecto de aplicación</h3><p>Integra lo aprendido en una app propia con orientación durante el proceso.</p></article>
+        <div class="classes-heading">
+          <div>
+            <p class="eyebrow">Formación</p>
+            <h1 class="mt-2 text-4xl font-black text-navy sm:text-5xl">Aprende. Construye. Publica.</h1>
+            <p class="mt-4 max-w-2xl leading-relaxed text-slate-600">Clases de programación Android diseñadas para transformar los fundamentos del código en una aplicación móvil funcional.</p>
+            <a href="#cursos" data-screen-nav="cursos" class="section-inline-link">Explorar el curso de Android Studio <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="classes-count">
+            <strong>01</strong>
+            <span>Ruta de aprendizaje<br>de la idea a la app</span>
+          </div>
         </div>
-        <div class="mt-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-navy p-6 text-white"><div><h2 class="text-xl font-black">¿Ya terminaste tu curso?</h2><p class="mt-1 text-sm text-slate-300">Valida tu certificado en línea.</p></div><a href="#certificados" data-screen-nav="certificados" class="rounded-lg bg-leaf px-5 py-3 font-bold transition hover:bg-green-700">Consultar certificado <span aria-hidden="true">→</span></a></div>
+        <div class="classes-feature">
+          <img src="https://images.unsplash.com/photo-1778146476147-5f8d4bd03c79?auto=format&amp;fit=crop&amp;w=1500&amp;q=85" alt="Computador y teléfono durante una sesión de desarrollo de aplicaciones">
+          <div class="classes-feature-copy">
+            <span class="eyebrow text-green-300">Aprendizaje práctico</span>
+            <h2>Tu primera aplicación empieza aquí</h2>
+            <p>Explora las herramientas, diseña interfaces limpias y reúne cada parte en un proyecto móvil guiado.</p>
+          </div>
+        </div>
+        <div class="grid gap-4 md:grid-cols-3">
+          <article class="service-card">
+            <div class="service-icon">01</div>
+            <h3>Fundamentos</h3>
+            <p>Lógica, variables, condicionales y estructuras para construir una base sólida antes de pasar al entorno móvil.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon">02</div>
+            <h3>Android Studio</h3>
+            <p>Diseña interfaces intuitivas y programa pantallas, eventos y funciones pensadas para dispositivos Android.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon">03</div>
+            <h3>Proyecto de aplicación</h3>
+            <p>Integra todo lo aprendido en una aplicación propia con revisión paso a paso y validación final.</p>
+          </article>
+        </div>
+        <div class="mt-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-navy p-6 text-white shadow-xl shadow-navy/10">
+          <div>
+            <h2 class="text-xl font-black">¿Ya terminaste tu curso?</h2>
+            <p class="mt-1 text-sm text-slate-300">Valida tu certificado en línea con el código impreso en tu diploma.</p>
+          </div>
+          <a href="#certificados" data-screen-nav="certificados" class="rounded-xl bg-leaf px-5 py-3 text-sm font-bold text-white transition hover:bg-green-700">Consultar certificado <span aria-hidden="true">→</span></a>
+        </div>
       </div>
     </section>
 
-    <section id="cursos" data-screen-view="cursos" class="app-screen hidden motion-safe:animate-cinematic-enter courses-screen">
+    <section id="cursos" data-screen-view="cursos" class="app-screen hidden courses-screen">
       <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
-        <div class="section-heading"><p class="eyebrow">Catálogo</p><h1 class="mt-3 text-4xl font-black text-navy sm:text-5xl">Cursos para crear con tecnología</h1><p class="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">Una primera ruta práctica de programación móvil. La oferta crecerá cuando se confirmen los próximos cursos.</p></div>
+        <div class="section-heading">
+          <p class="eyebrow">Catálogo</p>
+          <h1 class="mt-3 text-4xl font-black text-navy sm:text-5xl">Cursos para crear con tecnología</h1>
+          <p class="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">Una primera ruta práctica de programación móvil. La oferta seguirá creciendo conforme se confirmen nuevas ediciones.</p>
+        </div>
         <article class="course-card">
-          <div class="course-art"><span>COLIBRÍ DEV. <b>ACADEMIA</b></span><div class="course-device" aria-hidden="true"><div class="course-device-screen"><i></i><i></i><i></i><strong>APP</strong></div></div><span class="course-art-caption">IDEA <b>→</b> APLICACIÓN</span></div>
-          <div class="course-copy"><div class="course-labels"><span class="course-tag">Programación</span><span class="course-tag course-tag-orange">Android</span></div><h2>Desarrollo de aplicaciones Android</h2><p>Aprende los fundamentos del código, explora Android Studio y construye una aplicación de práctica paso a paso.</p><ul class="course-highlights"><li>Fundamentos de programación</li><li>Diseño de interfaces móviles</li><li>Proyecto práctico guiado</li></ul><div class="course-meta"><span><small>Herramienta</small><strong>Android Studio</strong></span><span><small>Duración y modalidad</small><strong>Por confirmar</strong></span></div><div class="course-actions"><a href="#contacto" data-screen-nav="contacto" class="button-primary">Consultar disponibilidad <span aria-hidden="true">→</span></a><a href="#formacion" data-screen-nav="formacion" class="button-secondary">Ver ruta</a></div></div>
+          <div class="course-art">
+            <span>COLIBRÍ DEV. <b>ACADEMIA</b></span>
+            <div class="course-device" aria-hidden="true">
+              <div class="course-device-screen"><i></i><i></i><i></i><strong>APP</strong></div>
+            </div>
+            <span class="course-art-caption">IDEA <b>→</b> APLICACIÓN</span>
+          </div>
+          <div class="course-copy">
+            <div class="course-labels">
+              <span class="course-tag">Programación</span>
+              <span class="course-tag course-tag-orange">Android</span>
+              <span class="course-tag course-tag-navy">Proyecto guiado</span>
+            </div>
+            <h2>Desarrollo de aplicaciones Android</h2>
+            <p>Aprende los fundamentos del código, domina el flujo de trabajo en Android Studio y construye una aplicación de práctica paso a paso.</p>
+            <ul class="course-highlights">
+              <li>Fundamentos de programación y lógica aplicada</li>
+              <li>Diseño de interfaces y navegación en Android Studio</li>
+              <li>Proyecto práctico guiado con evaluación final</li>
+            </ul>
+            <div class="course-meta">
+              <span><small>Herramienta principal</small><strong>Android Studio</strong></span>
+              <span><small>Enfoque</small><strong>100% práctico</strong></span>
+              <span><small>Duración y modalidad</small><strong>Por confirmar</strong></span>
+            </div>
+            <div class="course-actions">
+              <a href="#contacto" data-screen-nav="contacto" class="button-primary">Consultar disponibilidad <span aria-hidden="true">→</span></a>
+              <a href="#formacion" data-screen-nav="formacion" class="button-secondary">Ver ruta</a>
+            </div>
+          </div>
         </article>
         <p class="content-notice"><strong>Información de próximas ediciones pendiente.</strong> Las fechas, duración, modalidad, requisitos y costos se publicarán cuando los confirme la institución.</p>
       </div>
     </section>
 
-    <section id="ayuda" data-screen-view="ayuda" class="app-screen hidden motion-safe:animate-cinematic-enter help-screen">
-      <div class="mx-auto grid max-w-7xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[.8fr_1.2fr] lg:py-16">
-        <div class="section-heading"><p class="eyebrow">Centro de ayuda</p><h1 class="mt-3 text-4xl font-black text-navy sm:text-5xl">¿En qué podemos orientarte?</h1><p class="mt-4 text-lg leading-relaxed text-slate-600">Respuestas iniciales sobre la formación y el uso de los certificados.</p><a href="#contacto" data-screen-nav="contacto" class="button-primary mt-7">Ver información de contacto <span aria-hidden="true">→</span></a></div>
+    <section id="ayuda" data-screen-view="ayuda" class="app-screen hidden help-screen">
+      <div class="mx-auto grid max-w-7xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[.82fr_1.18fr] lg:py-16">
+        <div class="section-heading">
+          <p class="eyebrow">Centro de ayuda</p>
+          <h1 class="mt-3 text-4xl font-black text-navy sm:text-5xl">¿En qué podemos orientarte?</h1>
+          <p class="mt-4 text-lg leading-relaxed text-slate-600">Respuestas claras sobre la ruta de formación, evaluación y verificación pública de certificados.</p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a href="#contacto" data-screen-nav="contacto" class="button-primary">Ver información de contacto <span aria-hidden="true">→</span></a>
+            <a href="#certificados" data-screen-nav="certificados" class="button-secondary">Ir a certificados</a>
+          </div>
+        </div>
         <div class="faq-list">
-          <details class="faq-item"><summary>¿Qué se aprende en la formación Android?</summary><p>La ruta introduce fundamentos de programación y el uso de Android Studio para construir una aplicación de práctica. El temario detallado se publicará cuando esté confirmado.</p></details>
-          <details class="faq-item"><summary>¿Cómo consulto un certificado?</summary><p>Entra en “Certificados” e introduce el código de verificación impreso en el diploma. La página muestra únicamente los datos necesarios para comprobar su validez.</p><a href="#certificados" data-screen-nav="certificados" class="section-inline-link">Ir a verificación <span aria-hidden="true">→</span></a></details>
-          <details class="faq-item"><summary>¿Dónde consulto fechas, duración y modalidad?</summary><p>Esos datos se confirmarán por cada edición. Revisa el catálogo de cursos o consulta a la institución mediante sus canales oficiales, una vez que se publiquen.</p><a href="#cursos" data-screen-nav="cursos" class="section-inline-link">Ver catálogo <span aria-hidden="true">→</span></a></details>
-          <details class="faq-item"><summary>¿Qué hago si no encuentro mi certificado?</summary><p>Comprueba que el código esté escrito exactamente como aparece en el diploma. Si continúa el inconveniente, contacta a la institución; los canales de atención están pendientes de confirmación.</p></details>
+          <details class="faq-item">
+            <summary aria-expanded="false">¿Qué se aprende en la formación Android?</summary>
+            <p>La ruta introduce fundamentos de programación y el uso de Android Studio para construir una aplicación de práctica. El temario detallado se publicará cuando esté confirmado.</p>
+          </details>
+          <details class="faq-item">
+            <summary aria-expanded="false">¿Cómo consulto un certificado?</summary>
+            <p>Entra en “Certificados” e introduce el código de verificación impreso en el diploma. La página muestra únicamente los datos necesarios para comprobar su validez.</p>
+            <a href="#certificados" data-screen-nav="certificados" class="section-inline-link">Ir a verificación <span aria-hidden="true">→</span></a>
+          </details>
+          <details class="faq-item">
+            <summary aria-expanded="false">¿Dónde consulto fechas, duración y modalidad?</summary>
+            <p>Esos datos se confirmarán por cada edición. Revisa el catálogo de cursos o consulta a la institución mediante sus canales oficiales, una vez que se publiquen.</p>
+            <a href="#cursos" data-screen-nav="cursos" class="section-inline-link">Ver catálogo <span aria-hidden="true">→</span></a>
+          </details>
+          <details class="faq-item">
+            <summary aria-expanded="false">¿Qué hago si no encuentro mi certificado?</summary>
+            <p>Comprueba que el código esté escrito exactamente como aparece en el diploma (por ejemplo, <code>COL-2026-...</code>). Solo se muestran registros aprobados con promedio mínimo de 10,5. Si continúa el inconveniente, contacta a la institución.</p>
+          </details>
         </div>
       </div>
     </section>
 
-    <section id="contacto" data-screen-view="contacto" class="app-screen hidden motion-safe:animate-cinematic-enter contact-screen">
-      <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_.85fr] lg:py-16">
-        <div class="section-heading"><p class="eyebrow">Contacto</p><h1 class="mt-3 text-4xl font-black text-navy sm:text-5xl">Conversemos sobre tu próxima idea</h1><p class="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">¿Te interesa aprender desarrollo Android o conocer los servicios de Colibrí Dev.? Estamos preparando los canales oficiales de atención.</p><div class="contact-status"><span class="contact-status-dot"></span><div><strong>Canales institucionales por confirmar</strong><p>El correo, teléfono, horarios y redes se añadirán cuando los proporcione la persona responsable.</p></div></div></div>
-        <aside class="contact-card"><span class="contact-card-icon" aria-hidden="true">✦</span><p class="eyebrow">Colibrí Dev.</p><h2>Información de atención</h2><p>Para evitar publicar datos incorrectos, los medios de contacto se mostrarán aquí al ser confirmados por la institución.</p><div class="contact-pending"><span>Correo institucional</span><strong>Pendiente de confirmación</strong></div><div class="contact-pending"><span>Teléfono / WhatsApp</span><strong>Pendiente de confirmación</strong></div><a href="#cursos" data-screen-nav="cursos" class="button-primary">Conocer los cursos <span aria-hidden="true">→</span></a></aside>
+    <section id="contacto" data-screen-view="contacto" class="app-screen hidden contact-screen">
+      <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_.9fr] lg:py-16">
+        <div class="section-heading">
+          <p class="eyebrow">Contacto</p>
+          <h1 class="mt-3 text-4xl font-black text-navy sm:text-5xl">Conversemos sobre tu próxima idea</h1>
+          <p class="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">¿Te interesa aprender desarrollo Android, validar una certificación o conocer los programas de Colibrí Dev.? Estamos preparando los canales oficiales de atención.</p>
+          <div class="contact-status">
+            <span class="contact-status-dot"></span>
+            <div>
+              <strong>Canales institucionales por confirmar</strong>
+              <p>El correo, teléfono, horarios y redes oficiales se mostrarán aquí en cuanto los proporcione la persona responsable.</p>
+            </div>
+          </div>
+          <div class="contact-topics sm:grid-cols-3">
+            <div class="contact-topic"><strong>Formación</strong><p>Consultas sobre próximas ediciones e inscripciones.</p></div>
+            <div class="contact-topic"><strong>Certificados</strong><p>Soporte sobre códigos de validación y diplomas.</p></div>
+            <div class="contact-topic"><strong>Instituciones</strong><p>Programas a medida y alianzas de capacitación.</p></div>
+          </div>
+        </div>
+        <aside class="contact-card">
+          <span class="contact-card-icon" aria-hidden="true">✦</span>
+          <p class="eyebrow">Colibrí Dev.</p>
+          <h2>Información de atención</h2>
+          <p>Para evitar publicar datos incorrectos, los medios de contacto directos se habilitarán aquí al ser confirmados oficialmente.</p>
+          <div class="contact-pending"><span>Correo institucional</span><strong>Pendiente de confirmación</strong></div>
+          <div class="contact-pending"><span>Teléfono / WhatsApp</span><strong>Pendiente de confirmación</strong></div>
+          <div class="contact-pending"><span>Horario de atención</span><strong>Pendiente de confirmación</strong></div>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <a href="#cursos" data-screen-nav="cursos" class="button-primary !mt-0">Conocer los cursos <span aria-hidden="true">→</span></a>
+            <a href="#ayuda" data-screen-nav="ayuda" class="button-secondary">Preguntas frecuentes</a>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <section id="certificados" data-screen-view="certificados" class="app-screen hidden motion-safe:animate-cinematic-enter certificate-screen">
+    <section id="certificados" data-screen-view="certificados" class="app-screen hidden certificate-screen">
       <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:py-14">
-        <div class="grid items-center gap-10 lg:grid-cols-[1fr_.9fr]">
-          <div class="certificate-intro"><p class="eyebrow">Validación digital</p><h1 class="mt-3 text-4xl font-black leading-tight text-navy sm:text-5xl">Un certificado que puedes verificar.</h1><p class="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">Consulta la validez de una certificación de Colibrí Dev. con el código emitido.</p><figure class="certificate-visual mt-8"><img src="https://images.unsplash.com/photo-1753613648242-6b6c5b88e4d1?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Estudiante revisando contenidos académicos y digitales desde un computador" loading="lazy"><figcaption><span class="caption-dot"></span>Validación rápida y segura</figcaption></figure></div>
-          <div class="verify-panel"><div class="verify-panel-mark" aria-hidden="true">✓</div><h2 class="text-2xl font-black text-navy">Verificar certificado</h2><p class="mt-2 text-sm leading-relaxed text-slate-500">Ingresa el código del diploma para verificar su validez.</p>
+        <div class="grid items-center gap-10 lg:grid-cols-[1fr_.92fr]">
+          <div class="certificate-intro">
+            <p class="eyebrow">Validación digital</p>
+            <h1 class="mt-3 text-4xl font-black leading-tight text-navy sm:text-5xl">Un certificado que puedes verificar.</h1>
+            <p class="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">Consulta la autenticidad de una certificación emitida por Colibrí Dev. usando su código único.</p>
+            <figure class="certificate-visual mt-8">
+              <img src="https://images.unsplash.com/photo-1753613648242-6b6c5b88e4d1?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Estudiante revisando contenidos académicos y digitales desde un computador">
+              <figcaption><span class="caption-dot"></span>Validación rápida y segura</figcaption>
+            </figure>
+          </div>
+          <div class="verify-panel">
+            <div class="verify-panel-mark" aria-hidden="true">✓</div>
+            <h2 class="text-2xl font-black text-navy">Verificar certificado</h2>
+            <p class="mt-2 text-sm leading-relaxed text-slate-500">Ingresa el código del diploma para confirmar su emisión y estado actual.</p>
             <form id="verify-form" class="mt-6 grid gap-3">
-              <label class="sr-only" for="verify-input">Código del certificado</label>
-              <input id="verify-input" class="form-control" placeholder="Código del certificado" autocomplete="off" required>
-              <button class="rounded-lg bg-navy px-6 py-3 font-bold text-white transition hover:bg-leaf" type="submit">Validar certificado <span aria-hidden="true">→</span></button>
+              <label for="verify-input">Código de verificación</label>
+              <input id="verify-input" class="form-control uppercase" placeholder="Ej. COL-2026-A1B2C3D4" autocomplete="off" required>
+              <button id="verify-submit" class="rounded-xl bg-navy px-6 py-3 font-bold text-white transition hover:bg-leaf disabled:cursor-not-allowed disabled:opacity-60" type="submit">Validar certificado <span aria-hidden="true">→</span></button>
             </form>
-            <p class="mt-4 text-xs leading-relaxed text-slate-500">La consulta pública solo acepta el código del certificado. No ingreses tu DNI.</p>
+            <p class="mt-4 text-xs leading-relaxed text-slate-500">La consulta pública acepta únicamente el código del certificado para proteger tu privacidad. No ingreses tu DNI.</p>
           </div>
         </div>
         <div id="verify-feedback" class="mx-auto mt-6 hidden max-w-3xl rounded-xl border px-4 py-3 text-sm font-semibold" role="status"></div>
         <article id="certificate-result" class="certificate-diploma mx-auto mt-8 hidden">
           <div class="diploma-frame">
-            <div class="diploma-brand"><img id="diploma-logo" alt=""><span><strong id="diploma-company-name">COLIBRÍ DEV.</strong><small>TECNOLOGÍA Y FORMACIÓN</small></span></div>
-            <div class="diploma-content"><p class="diploma-kicker">CERTIFICADO DE CAPACITACIÓN</p><p>Otorgado a</p><h3 id="dip-estudiante">ESTUDIANTE</h3><p>por haber completado satisfactoriamente el programa</p><h4 id="dip-programa">Programa de formación</h4><div class="diploma-meta"><span id="dip-tipo">Tipo</span><span id="dip-horas">Horas</span><span id="dip-promedio" class="hidden"></span><span id="dip-fecha">Fecha</span></div></div>
-            <div class="diploma-footer"><div><strong>Código</strong><span id="dip-codigo">COL-000</span></div><div id="certificate-qr" class="qr-box"></div></div>
+            <div class="diploma-brand">
+              <img id="diploma-logo" alt="">
+              <span><strong id="diploma-company-name">COLIBRÍ DEV.</strong><small>TECNOLOGÍA Y FORMACIÓN</small></span>
+            </div>
+            <div class="diploma-content">
+              <p class="diploma-kicker">CERTIFICADO DE CAPACITACIÓN</p>
+              <p>Otorgado a</p>
+              <h3 id="dip-estudiante">ESTUDIANTE</h3>
+              <p>por haber completado satisfactoriamente el programa</p>
+              <h4 id="dip-programa">Programa de formación</h4>
+              <div class="diploma-meta">
+                <span id="dip-tipo">Tipo</span>
+                <span id="dip-horas" class="hidden"></span>
+                <span id="dip-promedio" class="hidden"></span>
+                <span id="dip-fecha">Fecha</span>
+              </div>
+            </div>
+            <div class="diploma-footer">
+              <div><strong>Código</strong><span id="dip-codigo">COL-000</span></div>
+              <div id="certificate-qr" class="qr-box"></div>
+            </div>
           </div>
-          <div class="mt-4 flex flex-wrap justify-center gap-3"><button id="print-certificate" class="rounded-lg border border-navy px-5 py-2.5 font-bold text-navy hover:bg-navy hover:text-white">Imprimir diploma</button></div>
+          <div class="mt-4 flex flex-wrap justify-center gap-3">
+            <button id="print-certificate" type="button" class="rounded-xl border border-navy px-5 py-2.5 text-sm font-bold text-navy transition hover:bg-navy hover:text-white">Imprimir diploma</button>
+            <button id="copy-certificate-link" type="button" class="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition hover:border-leaf hover:text-navy">Copiar enlace de verificación</button>
+          </div>
         </article>
       </div>
     </section>
-    <section id="terminos" data-screen-view="terminos" class="app-screen hidden motion-safe:animate-cinematic-enter terms-screen">
+
+    <section id="terminos" data-screen-view="terminos" class="app-screen hidden terms-screen">
       <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:py-16">
-        <div class="terms-heading"><p class="eyebrow">Información del servicio</p><h1 class="mt-3 text-4xl font-black text-navy sm:text-5xl">Términos de uso</h1><p class="mt-4 max-w-3xl text-lg leading-relaxed text-slate-600">Estas condiciones describen el uso informativo y educativo de la plataforma Colibrí Dev.</p></div>
-        <div class="terms-draft"><strong>Borrador para revisión</strong><p>Antes de publicar esta página como documento legal definitivo, completa los datos del titular, contacto, condiciones comerciales de cada curso y el tratamiento de datos que realmente realiza la institución.</p></div>
+        <div class="terms-heading">
+          <p class="eyebrow">Información del servicio</p>
+          <h1 class="mt-3 text-4xl font-black text-navy sm:text-5xl">Términos de uso</h1>
+          <p class="mt-4 max-w-3xl text-lg leading-relaxed text-slate-600">Estas condiciones describen el uso informativo y educativo de la plataforma Colibrí Dev.</p>
+        </div>
+        <div class="terms-draft">
+          <strong>Borrador para revisión</strong>
+          <p>Antes de publicar esta página como documento legal definitivo, completa los datos del titular, contacto, condiciones comerciales de cada curso y el tratamiento de datos que realmente realiza la institución.</p>
+        </div>
         <div class="terms-grid">
           <article class="terms-card"><span>01</span><h2>Uso de la plataforma</h2><p>El sitio ofrece información de formación en programación, herramientas de consulta de certificados y, para el personal autorizado, funciones administrativas. Usa la plataforma de forma lícita y proporciona información correcta cuando corresponda.</p></article>
           <article class="terms-card"><span>02</span><h2>Cursos y participación</h2><p>El contenido, duración, modalidad, calendario, requisitos y precio de cada curso deben informarse antes de la inscripción. La información específica comunicada para cada curso complementará estos términos.</p></article>
@@ -161,107 +395,146 @@
           <article class="terms-card"><span>06</span><h2>Datos y contacto</h2><p>Los datos necesarios para administrar cursos y verificar certificados deben explicarse en una política de privacidad independiente. Titular legal, domicilio, correo de atención y canal para solicitudes: <strong>pendientes de completar por Colibrí Dev.</strong></p></article>
         </div>
         <p class="terms-note">Este borrador no sustituye la revisión legal. El plan del proyecto toma como referencia normativa peruana; valida el texto final y los datos del titular antes de publicarlo. Referencias: <a class="font-bold text-navy underline" href="https://www.gob.pe/institucion/congreso-de-la-republica/normas-legales/243470" target="_blank" rel="noopener">Ley N.° 29733</a> y <a class="font-bold text-navy underline" href="https://www.gob.pe/institucion/anpd/normas-legales/6554453-16-2024-jus" target="_blank" rel="noopener">Reglamento de Protección de Datos Personales</a>.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#inicio" data-screen-nav="inicio" class="button-secondary">Volver al inicio</a>
+          <a href="#contacto" data-screen-nav="contacto" class="button-primary">Ir a contacto <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="admin-screen" data-screen-view="admin" class="app-screen hidden admin-screen">
+      <div class="admin-shell">
+        <div class="admin-head">
+          <div>
+            <p id="admin-company-name" class="text-xs font-bold uppercase text-green-300">Colibrí Dev.</p>
+            <h1 class="text-2xl font-black">Administración académica</h1>
+            <p class="mt-1 text-sm text-slate-300">Resumen operativo y gestión de certificados.</p>
+          </div>
+          <button id="admin-exit" class="admin-exit-button" type="button">Volver al sitio <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="admin-tabs" role="tablist" aria-label="Secciones de administración">
+          <button class="admin-tab active" id="admin-tab-resumen" data-tab="resumen" role="tab" aria-controls="tab-resumen" aria-selected="true" type="button">Resumen</button>
+          <button class="admin-tab" id="admin-tab-emitir" data-tab="emitir" role="tab" aria-controls="tab-emitir" aria-selected="false" type="button">Emitir certificado</button>
+          <button class="admin-tab" id="admin-tab-importar" data-tab="importar" role="tab" aria-controls="tab-importar" aria-selected="false" type="button">Importar Excel</button>
+          <button class="admin-tab" id="admin-tab-tabla" data-tab="tabla" role="tab" aria-controls="tab-tabla" aria-selected="false" type="button">Certificados</button>
+          <button class="admin-tab" id="admin-tab-config" data-tab="config" role="tab" aria-controls="tab-config" aria-selected="false" type="button">Configuración</button>
+        </div>
+        <div class="admin-body">
+          <section id="tab-resumen" class="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-resumen">
+            <div class="dashboard-title-row">
+              <div><p class="eyebrow">Vista general</p><h2>Resumen de actividad</h2><p>Indicadores calculados a partir de los certificados registrados.</p></div>
+              <span class="dashboard-live"><i></i><span id="dashboard-status">Conectando con Sheets</span></span>
+            </div>
+            <div id="dashboard-feedback" class="dashboard-feedback" role="status">Cargando datos...</div>
+            <div class="dashboard-stats">
+              <article class="dashboard-stat"><span class="stat-icon stat-icon-blue" aria-hidden="true">♙</span><div><p>Estudiantes registrados</p><strong id="dashboard-students">—</strong><small>Con certificado en el sistema</small></div></article>
+              <article class="dashboard-stat"><span class="stat-icon stat-icon-green" aria-hidden="true">▤</span><div><p>Programas registrados</p><strong id="dashboard-programs">—</strong><small>Presentes en certificados</small></div></article>
+              <article class="dashboard-stat"><span class="stat-icon stat-icon-orange" aria-hidden="true">▧</span><div><p>Certificados</p><strong id="dashboard-certificates">—</strong><small>Registros en Google Sheets</small></div></article>
+              <article class="dashboard-stat"><span class="stat-icon stat-icon-purple" aria-hidden="true">✓</span><div><p>Certificados aprobados</p><strong id="dashboard-approved">—</strong><small id="dashboard-approval-rate">Según promedio registrado</small></div></article>
+            </div>
+            <div class="dashboard-layout">
+              <article class="dashboard-panel dashboard-chart-panel">
+                <div class="dashboard-panel-head"><div><h3>Emisiones por mes</h3><p>Certificados registrados en los últimos seis meses</p></div><label class="dashboard-filter"><span>Programa</span><select id="dashboard-program-filter" aria-label="Filtrar por programa"><option value="all">Todos</option></select></label></div>
+                <div id="dashboard-chart" class="dashboard-chart" role="img" aria-label="Certificados registrados por mes"></div>
+                <p id="dashboard-chart-empty" class="dashboard-empty hidden">Aún no hay certificados con fecha para mostrar.</p>
+              </article>
+              <article class="dashboard-panel dashboard-activity-panel">
+                <div class="dashboard-panel-head"><div><h3>Actividad reciente</h3><p>Últimos registros de certificados</p></div><label class="dashboard-filter"><span>Periodo</span><select id="dashboard-period-filter" aria-label="Filtrar por periodo"><option value="all">Todos</option></select></label></div>
+                <div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th>Estudiante</th><th>Programa</th><th>Fecha</th><th>Estado</th></tr></thead><tbody id="dashboard-recent"></tbody></table></div>
+                <p id="dashboard-recent-empty" class="dashboard-empty hidden">No hay certificados para este filtro.</p>
+                <button class="dashboard-link" type="button" data-open-tab="tabla">Ver certificados <span aria-hidden="true">→</span></button>
+              </article>
+            </div>
+            <div class="dashboard-next-step"><span class="next-step-icon" aria-hidden="true">✦</span><div><strong>La gestión académica se implementará por etapas</strong><p>Estudiantes, cursos, periodos, matrículas y seguimiento se habilitarán cuando se definan sus datos y reglas institucionales.</p></div></div>
+          </section>
+          <section id="tab-emitir" class="admin-tab-panel hidden" role="tabpanel" aria-labelledby="admin-tab-emitir">
+            <form id="certificate-form" class="grid gap-4 md:grid-cols-2">
+              <input type="hidden" id="cert-editing-code">
+              <div><label for="cert-code">Código de verificación</label><input id="cert-code" class="form-control" readonly placeholder="Se genera automáticamente"></div>
+              <div><label for="cert-dni">DNI *</label><input id="cert-dni" class="form-control" required placeholder="12345678"></div>
+              <div class="md:col-span-2"><label for="cert-student">Estudiante *</label><input id="cert-student" class="form-control" required placeholder="Nombre completo"></div>
+              <div class="md:col-span-2"><label for="cert-program">Programa *</label><input id="cert-program" class="form-control" required placeholder="Nombre del programa"></div>
+              <div><label for="cert-type">Tipo</label><select id="cert-type" class="form-control"><option>Empresarial</option><option>Institucional</option><option>Personal</option></select></div>
+              <div><label for="cert-hours">Horas</label><input id="cert-hours" class="form-control" placeholder="120 horas académicas"></div>
+              <div><label for="cert-average">Promedio final *</label><input id="cert-average" class="form-control" inputmode="decimal" placeholder="10,5 mínimo para aprobar" required><p class="mt-1 text-xs text-slate-500">Con menos de 10,5 el registro queda desaprobado y no genera certificado.</p></div>
+              <div class="md:col-span-2"><label for="cert-date">Fecha</label><input id="cert-date" type="date" class="form-control"></div>
+              <div class="md:col-span-2 flex gap-3"><button class="rounded-lg bg-leaf px-5 py-3 font-bold text-white" type="submit" id="save-certificate">Guardar certificado</button><button id="reset-certificate-form" class="rounded-lg border border-slate-300 px-5 py-3 font-bold text-slate-700" type="button">Limpiar</button></div>
+            </form>
+          </section>
+          <section id="tab-importar" class="admin-tab-panel hidden" role="tabpanel" aria-labelledby="admin-tab-importar">
+            <div class="import-panel">
+              <div class="import-intro">
+                <span class="eyebrow">Carga de estudiantes</span>
+                <h3>Importar calificaciones desde Excel</h3>
+                <p>El sistema procesa solo los datos requeridos para el certificado y calcula el promedio simple cuando hay notas reconocidas. La nota mínima para aprobar y emitir el certificado es 10,5; los nuevos códigos se generan en Apps Script.</p>
+              </div>
+              <label for="excel-file" class="upload-dropzone">
+                <span class="upload-mark" aria-hidden="true">↑</span>
+                <strong>Seleccionar archivo Excel</strong>
+                <span>Formatos .xlsx, .xls y .csv</span>
+              </label>
+              <input id="excel-file" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="sr-only">
+              <div id="excel-workbook-controls" class="hidden import-controls">
+                <div><label for="excel-sheet-select">Pestaña del archivo</label><select id="excel-sheet-select" class="form-control"></select></div>
+                <div id="excel-import-summary" class="import-summary" role="status"></div>
+                <div id="excel-grade-picker" class="grade-picker hidden"><strong>Columnas que se promedian</strong><p>Revise las notas detectadas. Si las notas tienen otros nombres, selecciónelas aquí.</p><div id="excel-grade-options" class="grade-options"></div></div>
+                <div class="overflow-x-auto"><table class="w-full min-w-[560px] text-left text-xs"><thead id="excel-preview-head"></thead><tbody id="excel-preview-body"></tbody></table></div>
+                <div id="excel-import-feedback" class="hidden rounded-lg border px-4 py-3 text-sm" role="status"></div>
+                <button id="import-excel-button" type="button" class="rounded-lg bg-leaf px-5 py-3 font-bold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50" disabled>Importar registros a Google Sheets</button>
+              </div>
+            </div>
+          </section>
+          <section id="tab-tabla" class="admin-tab-panel hidden" role="tabpanel" aria-labelledby="admin-tab-tabla">
+            <label for="certificate-search" class="sr-only">Buscar certificado</label>
+            <input id="certificate-search" class="form-control mb-4" placeholder="Buscar por código, DNI, estudiante o programa">
+            <div class="overflow-x-auto"><table class="w-full min-w-[880px] text-left text-sm"><thead><tr><th>Código</th><th>Estudiante</th><th>DNI</th><th>Programa</th><th>Promedio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="certificate-table-body"></tbody></table></div>
+          </section>
+          <section id="tab-config" class="admin-tab-panel hidden" role="tabpanel" aria-labelledby="admin-tab-config">
+            <div class="grid gap-5 lg:grid-cols-2">
+              <div class="config-box"><h3>Conexión Google</h3><p class="mb-4 text-sm text-slate-600">La URL de Apps Script es pública y se configura primero en <code>app.config.js</code>. El panel puede sincronizar registros una vez que el administrador haya iniciado sesión.</p><label for="script-url">URL de Google Apps Script (.../exec)</label><input id="script-url" type="url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec"><button id="save-script-url" class="mt-3 rounded-lg bg-navy px-4 py-2.5 font-bold text-white" type="button">Guardar y sincronizar</button><p id="sync-feedback" class="mt-3 hidden text-sm"></p><div class="mt-4 flex flex-wrap gap-3 text-sm"><a class="font-bold text-navy underline" href="https://docs.google.com/spreadsheets/d/1zClwrOQXAckQtS2ADF8Gko5w3gJUQfawENbc5vHLgK4/edit" target="_blank" rel="noopener">Abrir Google Sheets</a><a class="font-bold text-navy underline" href="https://drive.google.com/drive/folders/1Q-xdAVxOdpwdDbPfMKKz0cLsO9u3Rqxj" target="_blank" rel="noopener">Abrir carpeta de certificados</a></div></div>
+              <div class="config-box"><h3>Acceso administrativo y URL propia</h3><p class="text-sm leading-relaxed text-slate-600">La contraseña se valida en Apps Script y cada operación valida tu origen autorizado.</p><ol class="mt-3 list-inside list-decimal space-y-1 text-xs leading-relaxed text-slate-500"><li>En el editor de Apps Script, ejecuta <code>configureAdminPassword()</code> desde el proyecto vinculado al Sheet.</li><li>Elige una contraseña única de al menos 14 caracteres en la ventana de configuración.</li><li>Para usar un dominio propio, agrega su origen HTTPS (ej. <code>https://tudominio.com</code>) en la propiedad <code>COLIBRI_FRONTEND_ORIGINS</code> de Apps Script o ejecuta <code>configureFrontendOrigins('https://tudominio.com')</code>.</li><li>Despliega Apps Script como aplicación web ejecutada como la cuenta propietaria y con acceso para cualquiera.</li><li>Para GitHub Pages con dominio propio, crea el archivo <code>public/CNAME</code> con tu dominio; para Vercel o Netlify usa el build estándar (<code>npm run build</code>).</li></ol><p class="mt-3 text-xs leading-relaxed text-slate-500">Mantén la hoja y la carpeta privadas. La sesión expira automáticamente y tendrás que iniciar sesión de nuevo.</p></div>
+              <div class="config-box lg:col-span-2"><h3>Identidad de la empresa</h3><div class="grid gap-4 md:grid-cols-2"><div><label for="company-name-input">Nombre de la empresa</label><input id="company-name-input" class="form-control" maxlength="80" placeholder="Nombre de la empresa"><p class="mt-2 text-xs text-slate-500">Se actualizará en el encabezado, diploma y pie de página.</p></div><div><label for="company-logo-input">Logo de la empresa</label><input id="company-logo-input" type="file" accept="image/*" class="form-control"><img id="brand-preview" class="brand-preview" alt="Vista previa del logo"><p class="mt-2 text-xs text-slate-500">Imagen PNG, JPG, WEBP o similar; máximo 512 KB.</p></div></div><div class="mt-4 flex flex-wrap items-center gap-3"><button id="save-brand" class="rounded-lg bg-leaf px-4 py-2.5 font-bold text-white" type="button">Guardar identidad</button><button id="reset-brand" class="rounded-lg border border-slate-300 px-4 py-2.5 font-bold text-slate-700" type="button">Restaurar valores iniciales</button></div><p id="brand-feedback" class="mt-3 hidden text-sm" role="status"></p></div>
+            </div>
+          </section>
+        </div>
       </div>
     </section>
   </main>
 
-  <div id="login-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="login-title">
-    <div class="modal-card max-w-sm"><button class="modal-close" data-close="login-modal" aria-label="Cerrar">×</button><span class="eyebrow">Área protegida</span><h2 id="login-title" class="mt-2 text-xl font-black text-navy">Acceso administrador</h2><p class="mt-2 text-sm text-slate-600">Ingresa la contraseña administrativa para continuar.</p><form id="login-form" class="mt-5 grid gap-3"><label for="admin-password">Contraseña</label><input id="admin-password" type="password" class="form-control" autocomplete="current-password" minlength="14" required><div id="login-feedback" class="hidden rounded-lg px-3 py-2 text-sm" role="status"></div><button id="login-submit" class="rounded-lg bg-leaf px-4 py-3 font-bold text-white transition hover:bg-green-700" type="submit">Entrar al panel</button></form></div>
-  </div>
-
-  <section id="admin-screen" data-screen-view="admin" class="app-screen hidden admin-screen">
-    <div class="admin-shell">
-      <div class="admin-head"><div><p id="admin-company-name" class="text-xs font-bold uppercase text-green-300">Colibrí Dev.</p><h1 class="text-2xl font-black">Administración académica</h1><p class="mt-1 text-sm text-slate-300">Resumen operativo y gestión de certificados.</p></div><button id="admin-exit" class="admin-exit-button" type="button">Volver al sitio <span aria-hidden="true">↗</span></button></div>
-      <div class="admin-tabs" role="tablist" aria-label="Secciones de administración">
-        <button class="admin-tab active" id="admin-tab-resumen" data-tab="resumen" role="tab" aria-controls="tab-resumen" aria-selected="true">Resumen</button>
-        <button class="admin-tab" id="admin-tab-emitir" data-tab="emitir" role="tab" aria-controls="tab-emitir" aria-selected="false">Emitir certificado</button>
-        <button class="admin-tab" id="admin-tab-importar" data-tab="importar" role="tab" aria-controls="tab-importar" aria-selected="false">Importar Excel</button>
-        <button class="admin-tab" id="admin-tab-tabla" data-tab="tabla" role="tab" aria-controls="tab-tabla" aria-selected="false">Certificados</button>
-        <button class="admin-tab" id="admin-tab-config" data-tab="config" role="tab" aria-controls="tab-config" aria-selected="false">Configuración</button>
-      </div>
-      <div class="admin-body">
-        <section id="tab-resumen" class="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-resumen">
-          <div class="dashboard-title-row"><div><p class="eyebrow">Vista general</p><h2>Resumen de actividad</h2><p>Indicadores calculados a partir de los certificados registrados.</p></div><span class="dashboard-live"><i></i><span id="dashboard-status">Conectando con Sheets</span></span></div>
-          <div id="dashboard-feedback" class="dashboard-feedback" role="status">Cargando datos...</div>
-          <div class="dashboard-stats">
-            <article class="dashboard-stat"><span class="stat-icon stat-icon-blue" aria-hidden="true">♙</span><div><p>Estudiantes registrados</p><strong id="dashboard-students">—</strong><small>Con certificado en el sistema</small></div></article>
-            <article class="dashboard-stat"><span class="stat-icon stat-icon-green" aria-hidden="true">▤</span><div><p>Programas registrados</p><strong id="dashboard-programs">—</strong><small>Presentes en certificados</small></div></article>
-            <article class="dashboard-stat"><span class="stat-icon stat-icon-orange" aria-hidden="true">▧</span><div><p>Certificados</p><strong id="dashboard-certificates">—</strong><small>Registros en Google Sheets</small></div></article>
-            <article class="dashboard-stat"><span class="stat-icon stat-icon-purple" aria-hidden="true">✓</span><div><p>Certificados aprobados</p><strong id="dashboard-approved">—</strong><small id="dashboard-approval-rate">Según promedio registrado</small></div></article>
-          </div>
-          <div class="dashboard-layout">
-            <article class="dashboard-panel dashboard-chart-panel">
-              <div class="dashboard-panel-head"><div><h3>Emisiones por mes</h3><p>Certificados registrados en los últimos seis meses</p></div><label class="dashboard-filter"><span>Programa</span><select id="dashboard-program-filter" aria-label="Filtrar por programa"><option value="all">Todos</option></select></label></div>
-              <div id="dashboard-chart" class="dashboard-chart" role="img" aria-label="Certificados registrados por mes"></div>
-              <p id="dashboard-chart-empty" class="dashboard-empty hidden">Aún no hay certificados con fecha para mostrar.</p>
-            </article>
-            <article class="dashboard-panel dashboard-activity-panel">
-              <div class="dashboard-panel-head"><div><h3>Actividad reciente</h3><p>Últimos registros de certificados</p></div><label class="dashboard-filter"><span>Periodo</span><select id="dashboard-period-filter" aria-label="Filtrar por periodo"><option value="all">Todos</option></select></label></div>
-              <div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th>Estudiante</th><th>Programa</th><th>Fecha</th><th>Estado</th></tr></thead><tbody id="dashboard-recent"></tbody></table></div>
-              <p id="dashboard-recent-empty" class="dashboard-empty hidden">No hay certificados para este filtro.</p>
-              <button class="dashboard-link" type="button" data-open-tab="tabla">Ver certificados <span aria-hidden="true">→</span></button>
-            </article>
-          </div>
-          <div class="dashboard-next-step"><span class="next-step-icon" aria-hidden="true">✦</span><div><strong>La gestión académica se implementará por etapas</strong><p>Estudiantes, cursos, periodos, matrículas y seguimiento se habilitarán cuando se definan sus datos y reglas institucionales.</p></div></div>
-        </section>
-        <section id="tab-emitir" class="admin-tab-panel hidden" role="tabpanel" aria-labelledby="admin-tab-emitir">
-          <form id="certificate-form" class="grid gap-4 md:grid-cols-2">
-            <input type="hidden" id="cert-editing-code">
-            <div><label>Código de verificación</label><input id="cert-code" class="form-control" readonly placeholder="Se genera automáticamente"></div>
-            <div><label>DNI *</label><input id="cert-dni" class="form-control" required placeholder="12345678"></div>
-            <div class="md:col-span-2"><label>Estudiante *</label><input id="cert-student" class="form-control" required placeholder="Nombre completo"></div>
-            <div class="md:col-span-2"><label>Programa *</label><input id="cert-program" class="form-control" required placeholder="Nombre del programa"></div>
-            <div><label>Tipo</label><select id="cert-type" class="form-control"><option>Empresarial</option><option>Institucional</option><option>Personal</option></select></div>
-            <div><label>Horas</label><input id="cert-hours" class="form-control" placeholder="120 horas académicas"></div>
-            <div><label>Promedio final *</label><input id="cert-average" class="form-control" inputmode="decimal" placeholder="10,5 mínimo para aprobar" required><p class="mt-1 text-xs text-slate-500">Con menos de 10,5 el registro queda desaprobado y no genera certificado.</p></div>
-            <div class="md:col-span-2"><label>Fecha</label><input id="cert-date" type="date" class="form-control"></div>
-            <div class="md:col-span-2 flex gap-3"><button class="rounded-lg bg-leaf px-5 py-3 font-bold text-white" type="submit" id="save-certificate">Guardar certificado</button><button id="reset-certificate-form" class="rounded-lg border border-slate-300 px-5 py-3 font-bold text-slate-700" type="button">Limpiar</button></div>
-          </form>
-        </section>
-        <section id="tab-importar" class="admin-tab-panel hidden" role="tabpanel" aria-labelledby="admin-tab-importar">
-          <div class="import-panel">
-            <div class="import-intro">
-              <span class="eyebrow">Carga de estudiantes</span>
-              <h3>Importar calificaciones desde Excel</h3>
-              <p>El sistema procesa solo los datos requeridos para el certificado y calcula el promedio simple cuando hay notas reconocidas. La nota mínima para aprobar y emitir el certificado es 10,5; los nuevos códigos se generan en Apps Script.</p>
-            </div>
-            <label for="excel-file" class="upload-dropzone">
-              <span class="upload-mark" aria-hidden="true">↑</span>
-              <strong>Seleccionar archivo Excel</strong>
-              <span>Formatos .xlsx, .xls y .csv</span>
-            </label>
-            <input id="excel-file" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="sr-only">
-            <div id="excel-workbook-controls" class="hidden import-controls">
-              <div><label for="excel-sheet-select">Pestaña del archivo</label><select id="excel-sheet-select" class="form-control"></select></div>
-              <div id="excel-import-summary" class="import-summary" role="status"></div>
-              <div id="excel-grade-picker" class="grade-picker hidden"><strong>Columnas que se promedian</strong><p>Revise las notas detectadas. Si las notas tienen otros nombres, selecciónelas aquí.</p><div id="excel-grade-options" class="grade-options"></div></div>
-              <div class="overflow-x-auto"><table class="w-full min-w-[560px] text-left text-xs"><thead id="excel-preview-head"></thead><tbody id="excel-preview-body"></tbody></table></div>
-              <div id="excel-import-feedback" class="hidden rounded-lg border px-4 py-3 text-sm" role="status"></div>
-              <button id="import-excel-button" type="button" class="rounded-lg bg-leaf px-5 py-3 font-bold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50" disabled>Importar registros a Google Sheets</button>
-            </div>
-          </div>
-        </section>
-        <section id="tab-tabla" class="admin-tab-panel hidden" role="tabpanel" aria-labelledby="admin-tab-tabla">
-          <input id="certificate-search" class="form-control mb-4" placeholder="Buscar por código, DNI, estudiante o programa">
-          <div class="overflow-x-auto"><table class="w-full min-w-[880px] text-left text-sm"><thead><tr><th>Código</th><th>Estudiante</th><th>DNI</th><th>Programa</th><th>Promedio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="certificate-table-body"></tbody></table></div>
-        </section>
-        <section id="tab-config" class="admin-tab-panel hidden" role="tabpanel" aria-labelledby="admin-tab-config">
-          <div class="grid gap-5 lg:grid-cols-2">
-            <div class="config-box"><h3>Conexión Google</h3><p class="mb-4 text-sm text-slate-600">La URL de Apps Script es pública y se configura primero en <code>app.config.js</code>. El panel puede sincronizar registros una vez que el administrador haya iniciado sesión.</p><label for="script-url">URL de Google Apps Script (.../exec)</label><input id="script-url" type="url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec"><button id="save-script-url" class="mt-3 rounded-lg bg-navy px-4 py-2.5 font-bold text-white" type="button">Guardar y sincronizar</button><p id="sync-feedback" class="mt-3 hidden text-sm"></p><div class="mt-4 flex flex-wrap gap-3 text-sm"><a class="font-bold text-navy underline" href="https://docs.google.com/spreadsheets/d/1zClwrOQXAckQtS2ADF8Gko5w3gJUQfawENbc5vHLgK4/edit" target="_blank" rel="noopener">Abrir Google Sheets</a><a class="font-bold text-navy underline" href="https://drive.google.com/drive/folders/1Q-xdAVxOdpwdDbPfMKKz0cLsO9u3Rqxj" target="_blank" rel="noopener">Abrir carpeta de certificados</a></div></div>
-            <div class="config-box"><h3>Acceso administrativo</h3><p class="text-sm leading-relaxed text-slate-600">La contraseña se valida en Apps Script. El navegador solo conserva una sesión temporal en memoria y cada operación administrativa vuelve a validarla en el servidor.</p><ol class="mt-3 list-inside list-decimal space-y-1 text-xs leading-relaxed text-slate-500"><li>En el editor de Apps Script, ejecuta <code>configureAdminPassword()</code> desde el proyecto vinculado al Sheet.</li><li>Elige una contraseña única de al menos 14 caracteres en la ventana de configuración.</li><li>En Propiedades del script conserva <code>COLIBRI_FRONTEND_ORIGINS</code> con el origen HTTPS del sitio.</li><li>Despliega la versión actual de Apps Script como aplicación web, ejecutada como la cuenta propietaria y con acceso para cualquiera.</li><li>La contraseña se guarda como hash en las propiedades de Apps Script; no la escribas en archivos del repositorio.</li></ol><p class="mt-3 text-xs leading-relaxed text-slate-500">Mantén la hoja y la carpeta privadas. La sesión expira automáticamente y tendrás que iniciar sesión de nuevo.</p></div>
-            <div class="config-box lg:col-span-2"><h3>Identidad de la empresa</h3><div class="grid gap-4 md:grid-cols-2"><div><label for="company-name-input">Nombre de la empresa</label><input id="company-name-input" class="form-control" maxlength="80" placeholder="Nombre de la empresa"><p class="mt-2 text-xs text-slate-500">Se actualizará en el encabezado, diploma y pie de página.</p></div><div><label for="company-logo-input">Logo de la empresa</label><input id="company-logo-input" type="file" accept="image/*" class="form-control"><img id="brand-preview" class="brand-preview" alt="Vista previa del logo"><p class="mt-2 text-xs text-slate-500">Imagen PNG, JPG, WEBP o similar; máximo 512 KB.</p></div></div><div class="mt-4 flex flex-wrap items-center gap-3"><button id="save-brand" class="rounded-lg bg-leaf px-4 py-2.5 font-bold text-white" type="button">Guardar identidad</button><button id="reset-brand" class="rounded-lg border border-slate-300 px-4 py-2.5 font-bold text-slate-700" type="button">Restaurar valores iniciales</button></div><p id="brand-feedback" class="mt-3 hidden text-sm" role="status"></p></div>
-          </div>
-        </section>
-      </div>
+  <div id="login-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="login-title">
+    <div class="modal-card max-w-sm">
+      <button class="modal-close" type="button" data-close="login-modal" aria-label="Cerrar">×</button>
+      <span class="eyebrow">Área protegida</span>
+      <h2 id="login-title" class="mt-2 text-xl font-black text-navy">Acceso administrador</h2>
+      <p class="mt-2 text-sm text-slate-600">Ingresa la contraseña administrativa para continuar.</p>
+      <form id="login-form" class="mt-5 grid gap-3">
+        <label for="admin-password">Contraseña</label>
+        <input id="admin-password" type="password" class="form-control" autocomplete="current-password" minlength="14" required>
+        <div id="login-feedback" class="hidden rounded-lg px-3 py-2 text-sm" role="status"></div>
+        <button id="login-submit" class="rounded-xl bg-leaf px-4 py-3 font-bold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60" type="submit">Entrar al panel</button>
+      </form>
     </div>
-  </section>
+  </div>
 
   <footer class="site-footer">
     <div class="footer-main">
-      <div class="footer-brand"><img id="footer-logo" src="./favicon.svg" alt="" width="44" height="44"><div><strong id="footer-company-name">Colibrí Dev.</strong><p>Aprendizaje práctico para crear soluciones digitales.</p></div></div>
-      <div class="footer-links"><div><strong>Explorar</strong><a href="#empresa" data-screen-nav="empresa">Empresa</a><a href="#formacion" data-screen-nav="formacion">Formación</a><a href="#cursos" data-screen-nav="cursos">Cursos</a></div><div><strong>Información</strong><a href="#ayuda" data-screen-nav="ayuda">Ayuda</a><a href="#contacto" data-screen-nav="contacto">Contacto</a><a href="#certificados" data-screen-nav="certificados">Certificados</a></div><div><strong>Institucional</strong><a href="#terminos" data-screen-nav="terminos">Términos de uso</a><span>Privacidad: pendiente de publicación</span></div></div>
+      <div class="footer-brand">
+        <img id="footer-logo" src="./favicon.svg" alt="" width="44" height="44">
+        <div>
+          <strong id="footer-company-name">Colibrí Dev.</strong>
+          <p>Aprendizaje práctico para crear soluciones digitales.</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <div><strong>Explorar</strong><a href="#empresa" data-screen-nav="empresa">Empresa</a><a href="#formacion" data-screen-nav="formacion">Formación</a><a href="#cursos" data-screen-nav="cursos">Cursos</a></div>
+        <div><strong>Información</strong><a href="#ayuda" data-screen-nav="ayuda">Ayuda</a><a href="#contacto" data-screen-nav="contacto">Contacto</a><a href="#certificados" data-screen-nav="certificados">Certificados</a></div>
+        <div><strong>Institucional</strong><a href="#terminos" data-screen-nav="terminos">Términos de uso</a><span>Privacidad: pendiente de publicación</span></div>
+      </div>
     </div>
-    <div class="footer-bottom"><span>© <span id="footer-year"></span> <strong id="footer-company-short">Colibrí Dev.</strong> Tecnología y formación.</span><span>Los datos institucionales y canales de atención se publicarán cuando sean confirmados.</span></div>
+    <div class="footer-bottom">
+      <span>© <span id="footer-year"></span> <strong id="footer-company-short">Colibrí Dev.</strong> Tecnología y formación.</span>
+      <span>Los datos institucionales y canales de atención se publicarán cuando sean confirmados.</span>
+    </div>
   </footer>
 
   <script type="module" src="./app.js"></script>
